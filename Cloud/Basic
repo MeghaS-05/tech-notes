@@ -1,1 +1,179 @@
 
+### **Phase 1 : Computer & OS Fundamentals**
+
+#### **Part 1 : Hardware Basics**
+
+- CPU – Processes instructions.
+- RAM – Temporarily stores data currently being used.
+- SSD/HDD – Stores data permanently.
+- Motherboard – Connects all hardware components.
+- GPU – Handles graphics and parallel computations.
+- Network card – Helps computers communicate over a network.
+
+#### **Part 2 : Client - Server Architecture**
+
+Client-server architecture is a model in which one computer (client) requests a service or data, and another computer (server) processes that request and sends back a response.
+
+Let's understand using a real technical example : Suppose you open Amazon and search for an iPhone.
+
+The process:
+
+1. You open the Amazon application.
+2. The client sends an HTTP request to Amazon's backend.
+3. The server receives the request.
+4. The server processes the request.
+5. The server queries the product database.
+6. The database returns matching products.
+7. The server sends an HTTP response.
+8. The client displays the products.
+
+Suppose, an organization have 1 backend server and 1,00,000+ user request, the server CPU reaches 100% , request becomes slow, user cannot place orders etc. To solve this problem Load Balancer was introduced (a load balance distribute incoming request to multiple servers ), due to which more servers can handle more traffic, if one server fails, healthy servers can continue serving requests. We can also add more servers when traffic increases. This is called as Horizontal Scaling.
+
+**Types of client-server architecture:**
+
+A. Two-Tier Architecture (Two layer —  Client & Database)
+
+B. Three-Tier Architecture (Three layer — Presentation layer, Application layer, Data layer)
+
+C. Multi-Tier Architecture (Multiple Server)
+
+#### **Part 3 : Operating System**
+
+Software layer between hardware and applications. Manages CPU, memory, storage, devices, and isolates programs from each other.
+
+**Core jobs:** process/CPU scheduling, memory management (virtual memory), file systems, device drivers, security (users/permissions), networking stack.
+
+**How it works**
+
+- **Kernel** = privileged core. Apps run in *user mode* and use **system calls** to enter *kernel mode* for anything real (file read, socket open).
+- Example (Linux): `python app.py` -> shell `fork()`s, then `exec()` loads Python -> kernel allocates virtual memory -> scheduler gives CPU slices -> file reads become `read()` syscalls -> FS layer -> disk driver. Windows equivalent: `CreateProcess()`.
+
+**Kernel designs**
+
+| Type | Example | Trade-off |
+| --- | --- | --- |
+| Monolithic | Linux | Fast, but a bad driver can crash everything |
+| Hybrid | Windows NT, macOS XNU | Mix of both |
+| Microkernel | Embedded/automotive | Safer, slower |
+
+Comparison
+
+|  | Windows | Linux | macOS |
+| --- | --- | --- | --- |
+| Kernel | NT (hybrid) | Linux (monolithic, GPL) | XNU (Mach + BSD) |
+| License | Proprietary | Open source, free | Proprietary, Apple hardware only |
+| File system | NTFS | ext4, XFS, Btrfs | APFS |
+| Shell | PowerShell, cmd | bash, zsh | zsh |
+| Packages | winget, installers | apt, dnf/yum | Homebrew, App Store |
+| Strength | Desktop apps, AD, gaming | Servers, cloud, containers | UX, Unix tooling, dev/creative |
+
+Linux is a kernel; **distros** (Ubuntu, Debian, RHEL, Amazon Linux) bundle it with tools and a package manager.
+
+### **Phase 2 :  Networking essentials**
+
+#### **Part 1 : OSI Models & TCP/IP Protocol Suite**
+
+OSI model is one of the most imp concept, it help us to understand how data travel from one computer to another over a network. 
+
+PDU  is the name given to data at each layer of the OSI model.
+
+| # | OSI layer | TCP/IP layer | Examples | Protocol Data Unit |
+| --- | --- | --- | --- | --- |
+| 7 | Application | Application | HTTP, DNS, SSH | Data |
+| 6 | Presentation | Application | TLS, encoding | Data |
+| 5 | Session | Application | Sessions, sockets | Data |
+| 4 | Transport | Transport | TCP, UDP (ports) | Segment (TCP header + Data) |
+| 3 | Network | Internet | IP, routers | Packet (IP header + Segment) |
+| 2 | Data Link | Link | Ethernet, MAC, switches | Frame (MAC header + Packet) |
+| 1 | Physical | Link | Cables, Wi-Fi | Bits (Signal — 0s & 1s) |
+
+Trick to remember : “Pls Do not throw Sausage Pizza again”
+
+**Q. What happens when you type google.com?**
+
+1. DNS lookup – resolves domain to IP.
+2. TCP handshake – SYN(client request connection) → SYN-ACK(server accepts and responds) → ACK(client confirm connection).
+3. TLS handshake – establishes encryption.
+4. HTTP request – browser sends request.
+5. HTTP response – server returns content.
+6. Rendering – browser displays the webpage.
+
+TCP Handshake is to establish reliable connection between client & server whereas TLS Handshake is to establish a secure & encrypted connection and verifies server identity.
+
+ ****
+
+#### **Part 2 : IPV4 & IPV6 Addressing**
+
+Two versions of Internet Protocol that assign unique addresses to device so they can find and talk to each other over a network.  
+
+**Key Differences**
+
+- **Address format:** IPv4 uses four dot-separated decimal numbers (like `192.168.1.1`), while IPv6 uses eight colon-separated hexadecimal groups (like `2001:db8::1`).
+- **NAT (Network Address Translation):** IPv4 leans heavily on NAT to share public addresses across devices, whereas IPv6 gives devices direct addresses without needing NAT.
+- **Configuration:** IPv4 typically relies on manual setup or DHCP, while IPv6 supports stateless autoconfiguration (SLAAC) and DHCPv6.
+- **Headers & routing:** IPv6 uses a simpler packet header and removes router-side packet fragmentation for smoother routing.
+
+#### **Part 3 : Public vs Private IP Addresses**
+
+**A public IP address is the unique address your router uses to talk to the rest of the internet, while a private IP address is the local address assigned to a device inside your home or office network**.
+
+**Public IP Address**
+
+- **Where it lives:** Assigned by your Internet Service Provider (ISP) to your router or modem.
+- **Visibility:** Visible to websites and external servers you connect to.
+- **Uniqueness:** Globally unique across the entire internet (no two active devices share the same public IP at the same time).
+- **Types:** Can be **dynamic** (changes periodically) or **static** (stays the same, often used for servers or remote access).
+
+**Private IP Address**
+
+**Where it lives:** Assigned by your local router (often via DHCP) to your phone, laptop, smart TV, or printer.
+
+**Visibility:** Only used inside your local network (LAN); cannot be reached directly from the public internet.
+
+**Uniqueness:** Unique within your local network, though the same private addresses are reused across millions of separate homes and offices.
+
+**Common IPv4 ranges:**
+    ◦ `10.0.0.0` – `10.255.255.255`
+    ◦ `172.16.0.0` – `172.31.255.255`
+    ◦ `192.168.0.0` – `192.168.255.255` (very common for home Wi-Fi, like `192.168.1.x`)
+
+**How They Work Together**
+
+Your router uses **Network Address Translation (NAT)** to translate between your devices' private IPs and your network's single public IP. When you request a webpage, your router sends the request out using its public IP, gets the reply back, and routes it to the specific private IP of the device that asked for it.
+
+#### **Part 4 : Subnetting & CIDR Notation**
+
+#### **Part 5 : Routing, Gateways & NAT (Network Address Translation)**
+
+#### **Part 6 : HTTP, HTTPS, & SSL/TLS Certificate**
+
+- **HTTP:** stateless request/response. Methods: GET, POST, PUT, PATCH, DELETE. Status: 2xx ok, 3xx redirect, 4xx client error, 5xx server error.
+- **Versions:** 1.1 (one request at a time per connection), 2 (multiplexing), 3 (QUIC over UDP, faster handshake).
+- **HTTPS = HTTP over TLS.** Gives encryption, integrity, authentication.
+- **TLS handshake (simplified):** client hello -> server sends certificate -> client verifies it against trusted CAs -> key exchange (ECDHE) -> both derive a symmetric session key -> encrypted traffic. Asymmetric crypto sets up the key; symmetric crypto does the bulk work (faster).
+- **Certificate:** public key + domain + issuer signature, valid via a chain of trust (root CA -> intermediate -> your cert). Free via Let's Encrypt, managed via AWS ACM.
+- **TLS termination:** often done at the load balancer; traffic behind it may be plain HTTP or re-encrypted.
+
+#### **Part 7 : Firewalls, Ports & Protocols**
+
+**Ports:** 16-bit number identifying a service on a host. Common: 22 SSH, 80 HTTP, 443 HTTPS, 53 DNS, 3306 MySQL, 5432 Postgres, 3389 RDP.
+
+**Firewall:** allows or blocks traffic by IP, port, protocol.
+
+**TCP vs UDP**
+
+|  | TCP | UDP |
+| --- | --- | --- |
+| Connection | 3-way handshake (SYN, SYN-ACK, ACK) | None |
+| Reliability | Ordered, retransmits, flow/congestion control | Best effort |
+| Speed | Slower | Faster, low overhead |
+| Use | Web, SSH, DB, email | DNS, video/voice, gaming, QUIC |
+- **Best practice:** least privilege. Never open SSH (22) to `0.0.0.0/0`; allow DB port only from the app's security group.
+
+#### **Part 8 : Load Balancing & Reverse Proxies**
+
+- **Load balancer:** spreads requests across many servers for scale and availability; **health checks** remove dead targets.
+- **Algorithms:** round robin, least connections, IP hash, weighted.
+- **Reverse proxy:** sits in front of servers and forwards client requests (Nginx, HAProxy, Envoy). Adds TLS termination, caching, compression, rate limiting, hiding backends. A load balancer is a reverse proxy with distribution logic. A **forward proxy** sits in front of clients instead.
+- **Sticky sessions** pin a user to one server; prefer stateless services with sessions in Redis.
+- **Real example:** a single server dies under a traffic spike. Fix: LB + auto scaling group across multiple AZs, health checks, automatic replacement.
