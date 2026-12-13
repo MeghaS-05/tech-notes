@@ -1,0 +1,4595 @@
+Docker is an open-source containerization platform introduced in 2013 which is used to build, packages, distribute and run application inside containers. In simple words, docker allows us to package an application along with its dependencies so that it can run consistently across different environments.
+
+Another Definition, Docker is an open-source platform that allows developers to build, package, distribute and run applications inside isolated environments called conatiners.
+
+A container packages an application along with everything it needs to run, such as:
+
+- Application source code
+- Runtime environment (Python, Java, Node.js etc.)
+- Libraries and dependencies
+- Configuration files
+- Required system tools
+
+This ensures that an application behaves consistently across different environments, such as a developer’s laptop testing server and production server.
+
+#### **Why do we need Docker?**
+
+Consider a situation where you develop an application using Python 3.12, MongoDB, and several Python libraries.
+
+Your application works perfectly on your laptop, but when you deploy it to another machine, it fails because:
+
+- The Python version is different.
+- Some dependencies are missing.
+- The environment configuration is different.
+- Required software is not installed.
+
+This is commonly known as the **"It works on my machine" problem.**
+
+Docker solves this problem by packaging the application and its dependencies into a container.
+
+### **Advantages of Docker**
+
+1. **Portability:** Applications can run consistently across different environments.
+2. **Isolation:** Applications run in separate containers without interfering with each other.
+3. **Lightweight:** Containers share the host operating system kernel, making them lighter than traditional virtual machines.
+4. **Scalability:** Multiple containers can be created to handle increased application traffic.
+5. **Faster deployment:** Applications can be packaged and deployed quickly.
+6. **Resource efficiency:** Containers generally consume fewer resources than virtual machines.
+7. **Consistency:** Developers, testers, and production environments can use the same application image.
+
+## **Docker Architecture**
+
+Docker follows a Client-Server Architecture.
+
+In this architecture, the Docker Client communicates with the Docker Daemon, which performs operations such as building images, creating containers, managing networks and handling storage. This communication happens through a REST API using a UNIX socket or a network connection.
+
+### **Main components of Docker Architecture**
+
+There are three major components:
+
+1. Docker Client
+2. Docker Host
+3. Docker Registry
+
+image.png
+
+#### **Docker Client**
+
+The Docker Client is the primary interface through which users interact with Docker. It is commonly used through the Command Line Interface (CLI). 
+
+When we execute commands such as:
+
+docker build, docker pull, docker run, docker ps, docker stop
+
+The Docker Client converts these commands into API requests and sends them to the Docker Daemon.
+
+**Responsibilities:**
+
+- Accepts commands from users.
+- Sends API requests to the Docker Daemon.
+- Receives responses from the daemon.
+- Displays the results to the user.
+- Can communicate with multiple Docker Daemons.
+
+**Example:**
+
+```
+docker run nginx
+```
+
+The Docker Client sends a request to the Docker Daemon to create and start an Nginx container.
+
+#### **Docker Daemon (dockerd)**
+
+The Docker Daemon is a background service responsible for managing Docker objects. 
+
+It runs on the Docker Host and continuously listens for API requests from Docker Clients. It is considered the central management components of Docker.
+
+**Responsibilities:**
+
+- Builds Docker images.
+- Creates and manages containers.
+- Manages Docker networks.
+- Manages Docker volumes.
+- Pulls images from registries.
+- Pushes images to registries.
+- Manages container lifecycle operations.
+
+**Example:**
+
+When we execute:
+
+```
+docker run nginx
+```
+
+The daemon checks whether the Nginx image exists locally. If it does not, it pulls the image from a registry and creates a container.
+
+#### **Docker Host**
+
+The Docker Host is the physical or virtual machine where Docker runs. It provides the environment required to build images and execute containers.
+
+It contains:
+
+- Operating system and its kernel.
+- Docker Daemon.
+- Docker images.
+- Running and stopped containers.
+- Docker networks.
+- Docker storage and volumes.
+
+**Example:** Your Windows computer running Docker Desktop or a Linux server running Docker Engine can act as a Docker Host.
+
+#### **Docker Registry**
+
+A Docker Registry is a storage and distribution system used to store and share Docker images. Developer can upload images to a registry and download them whenever required. There are two main types:
+
+**1. Public Registry**
+
+- Images are accessible publicly.
+- Anyone can download publicly available images.
+- Example: Docker Hub.
+
+**2. Private Registry**
+
+- Images are accessible only to authorized users or organizations.
+- Used for storing proprietary application images.
+- Examples: Amazon ECR, Google Artifact Registry, and Harbor.
+
+#### **Docker Hub**
+
+Docker Hub is a cloud-based registry services that allows developers to find download, store, and share Docker images.
+
+**Important features:**
+
+- **Image Repository:** Stores Docker images.
+- **Push and Pull:** Allows uploading and downloading images.
+- **Public Repositories:** Images can be accessed by everyone.
+- **Private Repositories:** Access is restricted to authorized users.
+- **Official Images:** Provides maintained images for popular software such as Ubuntu, Python, MySQL, and Nginx.
+- **Collaboration:** Allows development teams to share application images.
+
+**How the three components work together**
+
+Consider this command:
+
+```
+docker run nginx
+```
+
+1. The user enters the command through the Docker Client.
+2. The Client sends an API request to the Docker Daemon.
+3. The Daemon checks whether the Nginx image exists on the Docker Host.
+4. If the image is unavailable locally, the Daemon pulls it from Docker Hub or another configured registry.
+5. The Daemon creates and starts a container using that image.
+6. The Docker Client displays the result.
+
+### **Docker Engine**
+
+Docker Engine is the core containerization technology that enables us to build and run docker containers. It provides the runtime environment and tools required to manage containerized applications.
+
+Docker Engine includes the following important parts:
+
+| Component | Responsibility |
+| --- | --- |
+| Docker Client | Accepts user commands |
+| Docker Daemon (dockerd) | Manages Docker objects |
+| REST API | Enables communication between client and daemon |
+| containerd | Manages container lifecycle operations |
+| runc | Creates and runs containers using operating system features |
+
+**How Docker Engine works**
+
+1. The Docker Client sends a command.
+2. The Docker Daemon receives the API request.
+3. The daemon coordinates with containerd to manage the container lifecycle.
+4. containerd uses runc to create and start the container.
+5. runc interacts with the operating system kernel to establish isolation.
+
+Docker Engine connects the user interface with the underlying container runtime to build, run, and manage containers.
+
+## **Docker Components and Objects**
+
+Docker provides several components and objects that work together to create and manage containerized applications. The most important ones are:
+
+### **1. Dockerfile**
+
+A docker file is a text file that contains instruction for building a Docker Image. It defines how an application environment should be created.
+
+ Docker uses a simple instruction-based syntax, often described as a Domain-Specific Language(DSL). The Docker Daemon processes the build instructions in order and creates the image.
+
+**Example of a Dockerfile**
+
+Suppose we have a Python application.
+
+```
+# Base image
+FROM python:3.12
+
+# Set working directory
+WORKDIR /app
+
+# Copy dependency file
+COPY requirements.txt .
+
+# Install dependencies
+RUN pip install -r requirements.txt
+
+# Copy application files
+COPY . .
+
+# Start the application
+CMD ["python", "main.py"]
+```
+
+**Explanation of Dockerfile instructions**
+
+| Instruction | Purpose |
+| --- | --- |
+| `FROM` | Specifies the base image |
+| `WORKDIR` | Sets the working directory inside the image |
+| `COPY` | Copies files from the host into the image |
+| `RUN` | Executes commands while building the image |
+| `CMD` | Specifies the default command when the container starts |
+| `EXPOSE` | Documents the port the application listens on |
+| `ENV` | Sets environment variables |
+| `ENTRYPOINT` | Defines the main executable for the container |
+
+**Important points:**
+
+- Every Dockerfile generally starts with a `FROM` instruction.
+- Docker processes instructions in order.
+- Dockerfile is used to build a Docker Image.
+- Dockerfile itself is not a container or image.
+
+### **2. Docker Image**
+
+A Docker Image is a read-only template used to create Docker Containers. It contains everything required to run an application, including:
+
+- Application code.
+- Runtime environment.
+- Libraries and dependencies.
+- Configuration files.
+- Required system tools.
+
+Think of a Docker Image as a blueprint or template.
+
+**Important characteristics**
+
+1. Images are generally built using Dockerfiles.
+2. Images consist of multiple layers.
+3. Images are read-only templates.
+4. Images can be stored locally or in remote registries.
+5. Multiple containers can be created from the same image.
+
+#### **Docker Image Layers**
+
+Docker images are built using a layered architecture. Each Dockerfile instruction that changes the image filesystem can contribute a layer.
+
+For example:
+
+```
+FROM python:3.12
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+```
+
+These instructions produce an image made up of reusable layers.
+
+**Advantages of image layers:**
+
+- Reusability: Multiple images can share common layers.
+- Efficiency: Docker can reuse existing cached layers.
+- Faster builds: Unchanged layers do not always need to be rebuilt.
+- Reduced storage usage: Shared layers do not need to be duplicated.
+
+### **3. Docker Container**
+
+A Docker Container is a lightweight, runnable instance of a Docker Image. When an image is executed, Docker creates a container from it. The container includes an isolated environment in which the application runs.
+
+**Important characteristics**
+
+1. A container is created from a Docker Image.
+2. It runs as an isolated process on the host machine.
+3. It has its own filesystem view, process space, and networking configuration.
+4. Multiple containers can run using the same image.
+5. Containers share the host operating system kernel.
+6. Containers can be started, stopped, restarted, and deleted.
+
+Docker Image vs Container
+
+| Docker Image | Docker Container |
+| --- | --- |
+| Blueprint/template | Running instance of an image |
+| Read-only | Has a writable layer |
+| Static | Dynamic |
+| Used to create containers | Used to execute applications |
+| Can create multiple containers | Can be started, stopped, or deleted |
+
+**Real-world example:**
+
+Imagine you have a Python application.
+
+- You create a Dockerfile.
+- You build a Docker Image containing Python and your application.
+- You run that image.
+- Docker creates a Container.
+- Your Python application executes inside that container.
+
+### **4.Docker Storage**
+
+Containers have their own writable filesystems layer, but data stored in this layer is generally lost when the container is deleted. To solve this problem, Docker provides different storage mechanisms that allow data to persist beyond a container’s lifecycle.
+
+Docker supports three major storage:
+
+**A. Docker Volumes**
+
+Volumes are the preferred mechanism for persisting data generated and used by containers. They are managed by Docker and stored in a dedicated area on the Docker Host.
+
+For example, on a typical Linux Docker installation:
+
+```
+/var/lib/docker/volumes/
+```
+
+**Advantages:**
+
+- Data survives container deletion.
+- Multiple containers can share a volume.
+- Docker manages volume creation and lifecycle.
+- Useful for databases and application data.
+
+Example:
+
+```
+# Create a volume
+docker volume create mydata
+
+# List volumes
+docker volume ls
+
+# Inspect a volume
+docker volume inspect mydata
+```
+
+**B. Bind Mounts**
+
+Bind mounts allow us to connect a specific file or directory from the host machine directly to a container.
+
+They are particularly useful during application development.
+
+**Example:**
+
+```
+docker run -v ./app:/app python:3.12
+```
+
+Here:
+
+- `./app` represents the host directory.
+- `/app` represents the directory inside the container.
+
+Changes made to the shared files can be reflected between the host and container.
+
+**C. tmpfs Mounts**
+
+tmpfs mounts store data in the host's memory rather than writing it to persistent storage.
+
+**Characteristics:**
+
+- Temporary storage.
+- Data is not persisted when the container stops or the host shuts down.
+- Useful for temporary files.
+- Useful when data should not be written to persistent disk storage.
+
+Example:
+
+```
+docker run --tmpfs /app/temp nginx
+```
+
+**Comparison of Docker Storage**
+
+| Feature | Volumes | Bind Mounts | tmpfs |
+| --- | --- | --- | --- |
+| Storage location | Docker-managed | Host filesystem | Memory |
+| Persistent | Yes | Yes | No |
+| Managed by | Docker | User/host | Host |
+| Common use | Database data | Development files | Temporary data |
+
+**Remember:** A Docker Volume is not the same as a container's writable layer. Volumes are designed to persist independently of containers.
+
+### **5.Docker Networking**
+
+Docker Networking allows containers to communicate with each other, the Docker Host and the external networks. It provides connectivity while allowing different levels of network isolation. A container can also be connected to multiple Docker networks.
+
+Type of Docker Networks:
+
+**A. Bridge Network**
+
+Bridge is the default network driver for standalone containers when no other network is specified.
+
+It allows containers on the same bridge network to communicate with each other.
+
+**Example use case:** Running a backend container and a MongoDB container on the same Docker Host.
+
+```
+docker network create mynetwork
+
+docker run -d --name backend --network mynetwork my-backend
+
+docker run -d --name database --network mynetwork mongo
+```
+
+The containers can communicate using their container names on the user-defined bridge network.
+
+**B. Host Network**
+
+Host networking removes the normal network isolation between the container and the Docker Host.
+
+The container shares the host's network namespace.
+
+**Example use case:** Applications that need direct access to the host's network interfaces.
+
+```
+docker run --network host nginx
+```
+
+Note: Host networking behaves differently on Docker Desktop than on native Linux.
+
+**C. Overlay Network**
+
+Overlay networking allows containers running on different Docker Hosts to communicate with each other.
+
+It is commonly used with Docker Swarm services.
+
+**Example use case:** A distributed application running across multiple servers.
+
+**D. None Network**
+
+The none network driver disables the container's normal external networking.
+
+It is useful when a container does not need network connectivity.
+
+```
+docker run --network none nginx
+```
+
+**E. Macvlan Network**
+
+Macvlan assigns a MAC address to a container, allowing it to appear as a separate physical device on the network.
+
+**Example use case:** Legacy applications that need to be accessible as separate devices on a physical network.
+
+### 6. How **Docker Works**
+
+Consider the following command:
+
+```
+docker run -d -p 80:80 nginx
+```
+
+This command runs an Nginx web server inside a Docker Container.
+
+Before understanding its execution, let's break down the command.
+
+| Part | Meaning |
+| --- | --- |
+| `docker run` | Creates and starts a container |
+| `-d` | Runs the container in detached mode (background) |
+| `-p` | Maps a host port to a container port |
+| First `80` | Host machine port |
+| Second `80` | Container port |
+| `nginx` | Image name |
+
+**Step 1: Docker Client**
+
+The user enters:
+
+```
+docker run -d -p 80:80 nginx
+```
+
+The Docker Client receives the command and sends an API request to the Docker Daemon.
+
+**Step 2: Docker Daemon**
+
+The Docker Daemon receives the request and checks whether the Nginx image is already available locally.
+
+**Step 3: Docker Registry**
+
+If the image is not available locally, the Docker Daemon contacts the configured registry, such as Docker Hub, and downloads the Nginx image.
+
+If the image already exists locally, Docker can use that image without downloading it again.
+
+**Step 4: Containerd**
+
+The Docker Daemon coordinates with containerd to manage the container lifecycle.
+
+containerd handles operations such as preparing and starting the container.
+
+**Step 5: runc**
+
+containerd uses runc, a low-level container runtime, to create the container.
+
+runc interacts with the operating system kernel to establish container isolation using:
+
+- **Namespaces:** Provide isolation for processes, networking, filesystem mounts, and other system resources.
+- **Control Groups (cgroups):** Help monitor and limit resource usage, such as CPU and memory.
+
+**Step 6: Container Execution**
+
+The container is started, and the Nginx process begins running inside the container.
+
+**Step 7: Port Mapping**
+
+Docker maps port 80 of the host machine to port 80 of the container.
+
+Now, when you access:
+
+```
+http://localhost:80
+```
+
+You can access the Nginx web server running inside the container.
+
+## **Docker Images**
+
+### **Dockerfile**
+
+A **Dockerfile** is a plain-text file containing a sequence of instructions that Docker uses to build a Docker Image.
+
+It defines everything required to prepare an application environment, including:
+
+- Base operating system or runtime.
+- Application source code.
+- Required dependencies and libraries.
+- Environment variables.
+- Working directory.
+- Startup commands.
+- Network port documentation.
+
+**Why do we use Dockerfiles?**
+
+1. **Automation:** Automatically builds images without manually configuring environments.
+2. **Reproducibility:** Helps create consistent application environments.
+3. **Portability:** Makes it easier to deploy applications across different machines.
+4. **Version control:** Dockerfiles can be maintained in Git alongside application code.
+5. **Easy deployment:** Images can be shared through Docker registries.
+
+**1.1 General syntax of a Dockerfile**
+
+A Dockerfile contains instructions written in a specific format.
+
+```
+INSTRUCTION arguments
+```
+
+Example:
+
+```
+FROM python:3.12
+WORKDIR /app
+COPY . .
+RUN pip install flask
+CMD ["python", "app.py"]
+```
+
+#### **General syntax rules**
+
+| Rule | Explanation |
+| --- | --- |
+| Instruction | Each instruction starts with a keyword such as FROM, RUN, COPY, or CMD. |
+| Arguments | Values are written after the instruction. |
+| Uppercase | Instructions are conventionally written in uppercase, although they are case-insensitive. |
+| Comments | Lines beginning with `#` are treated as comments. |
+| Execution order | Instructions are processed in order. |
+| Layers | Filesystem-changing instructions can create image layers. |
+| Build context | Docker receives the files and directories available in the specified build context. |
+
+**What is Build Context?**
+
+Build context refers to the set of files and directories that Docker can access during an image build.
+
+For example:
+
+```
+docker build -t myapp .
+```
+
+Here, `.` represents the current directory, which becomes the build context.
+
+Docker can access files in this context through instructions such as `COPY` and `ADD`.
+
+We can use a `.dockerignore` file to exclude unnecessary files.
+
+Example `.dockerignore`:
+
+```
+.git
+node_modules
+.venv
+__pycache__
+*.log
+.env
+```
+
+This prevents unnecessary files from being sent to the builder and reduces build overhead. It also helps avoid accidentally including sensitive files such as `.env`.
+
+#### **Dockerfile Instructions**
+
+Dockerfile instructions tell Docker how to assemble an image and configure the resulting container.
+
+**2.1 FROM**
+
+**Purpose:** Specifies the base image from which the new image is built. It is normally the first instruction in a Dockerfile. Each build stage starts with its own `FROM` instruction.
+
+Syntax:
+
+```
+FROM <image-name>:<tag>
+```
+
+Examples:
+
+```
+FROM ubuntu:22.04
+```
+
+```
+FROM python:3.12-slim
+```
+
+**Explanation:**
+
+- `ubuntu:22.04` uses Ubuntu as the base image.
+- `python:3.12-slim` provides a lightweight Python 3.12 environment.
+
+A base image provides the foundational environment required by your application.
+
+**Important:** A Dockerfile can contain multiple `FROM` instructions when using multi-stage builds. This does not necessarily produce multiple final images; it can produce one final image assembled from multiple build stages.
+
+**2.2 RUN**
+
+**Purpose:** Executes commands during the image-building process. It is mainly used to install dependencies, create directories, configure the environment, and prepare the application.
+
+Syntax:
+
+```
+RUN <command>
+```
+
+Examples:
+
+```
+RUN apt-get update
+```
+
+```
+RUN apt-get install -y curl
+```
+
+```
+RUN mkdir -p /app
+```
+
+You can also combine multiple commands:
+
+```
+RUN apt-get update && \
+    apt-get install -y curl unzip && \
+    rm -rf /var/lib/apt/lists/*
+```
+
+**Important:** RUN executes during image building, not whenever a container starts.
+
+Its filesystem changes are stored in an image layer.
+
+**2.3 COPY**
+
+**Purpose:** Copies files and directories from the build context into the Docker Image.
+
+Syntax:
+
+```
+COPY <source> <destination>
+```
+
+Example:
+
+```
+COPY requirements.txt /app/
+```
+
+This copies the `requirements.txt` file from the build context into `/app/` inside the image.
+
+Another example:
+
+```
+COPY . /app
+```
+
+This copies the contents of the build context into `/app`.
+
+**Common use cases:**
+
+- Copying source code.
+- Copying dependency files.
+- Copying configuration files.
+- Copying application assets.
+
+**2.4 ADD**
+
+**Purpose:** Copies files into the image, similar to COPY, but provides additional functionality.
+
+ADD can:
+
+1. Copy local files and directories.
+2. Automatically extract supported local tar archives.
+3. Retrieve files from remote URLs.
+
+Syntax:
+
+```
+ADD <source> <destination>
+```
+
+Example:
+
+```
+ADD app.tar.gz /app/
+```
+
+This automatically extracts the supported tar archive into `/app/`.
+
+**COPY vs ADD**
+
+| COPY | ADD |
+| --- | --- |
+| Copies local files and directories | Copies local files and directories |
+| Does not automatically extract archives | Automatically extracts supported local tar archives |
+| Does not support remote URLs | Supports remote URL sources |
+| Simpler and more predictable | Has additional functionality |
+
+**Best practice:** Prefer COPY for normal file copying. Use ADD only when its additional features are specifically needed. For remote downloads, a controlled RUN command using a download tool is often preferable.
+
+**2.5 WORKDIR**
+
+**Purpose:** Sets the working directory for subsequent Dockerfile instructions.
+
+Syntax:
+
+```
+WORKDIR <directory-path>
+```
+
+Example:
+
+```
+WORKDIR /app
+```
+
+After this instruction, subsequent relative paths are interpreted from `/app`.
+
+Example:
+
+```
+FROM python:3.12
+
+WORKDIR /app
+
+COPY . .
+
+RUN pip install flask
+```
+
+Here, application files are copied into `/app`, and subsequent commands execute relative to that directory.
+
+**Important:** WORKDIR creates the directory if it does not already exist. It also determines the default working directory when the container starts, unless overridden.
+
+**2.6 ENV**
+
+**Purpose:** Sets environment variables that are available during subsequent build instructions and in containers created from the resulting image.
+
+Syntax:
+
+```
+ENV KEY=VALUE
+```
+
+Example:
+
+```
+ENV APP_ENV=production
+```
+
+Another example:
+
+```
+ENV PORT=8000
+ENV APP_NAME=Taskora
+```
+
+Environment variables can be accessed by application code.
+
+For example, in Python:
+
+```
+import osport = os.getenv("PORT")print(port)
+```
+
+**Important:** ENV values persist in the image configuration and are available when containers run. Do not use ENV to store passwords, API keys, or other secrets because image configuration and history can expose them.
+
+**2.7 EXPOSE**
+
+**Purpose:** Documents the port on which the application inside the container listens.
+
+Syntax:
+
+```
+EXPOSE <port>
+```
+
+Examples:
+
+```
+EXPOSE 8000
+```
+
+```
+EXPOSE 8080
+```
+
+For UDP:
+
+```
+EXPOSE 8080/udp
+```
+
+**Important:** EXPOSE does not actually publish the port to the host machine.
+
+To make the application accessible from the host, use the `-p` option when running the container.
+
+Example:
+
+```
+docker run -d -p 8000:8000 myapp
+```
+
+Here:
+
+- First `8000` = Host port.
+- Second `8000` = Container port.
+
+**2.8 VOLUME**
+
+**Purpose:** Declares a mount point for persistent or shared data.
+
+Syntax:
+
+```
+VOLUME ["/data"]
+```
+
+Example:
+
+```
+VOLUME ["/app/data"]
+```
+
+This declares `/app/data` as a volume mount point.
+
+**Why is it useful?**
+
+Container writable-layer data generally disappears when the container is deleted. Volumes allow application data to persist independently.
+
+**2.9 USER**
+
+**Purpose:** Specifies the user under which subsequent build instructions and the container's main process execute.
+
+Syntax:
+
+```
+USER <username>
+```
+
+Example:
+
+```
+USER appuser
+```
+
+Or:
+
+```
+USER 1000
+```
+
+**Why is it important?**
+
+Running applications as root can create security risks. It is generally recommended to run application processes using a dedicated non-root user.
+
+Example:
+
+```
+RUN useradd -m appuser
+
+USER appuser
+```
+
+After switching to `appuser`, the application runs with that user's permissions.
+
+**2.10 CMD**
+
+**Purpose:** Specifies the default command or arguments executed when a container starts.
+
+Syntax:
+
+```
+CMD ["executable", "argument1", "argument2"]
+```
+
+Example:
+
+```
+CMD ["python", "app.py"]
+```
+
+When a container is started from this image, Docker executes:
+
+```
+python app.py
+```
+
+Another example:
+
+```
+CMD ["nginx", "-g", "daemon off;"]
+```
+
+**Important characteristics:**
+
+- A Dockerfile generally has one effective CMD instruction.
+- If multiple CMD instructions are present, only the last one takes effect.
+- The default command can be overridden when running a container.
+
+**2.11 ENTRYPOINT**
+
+**Purpose:** Defines the main executable that runs when the container starts.
+
+It is particularly useful when creating containers that behave like executable programs or services.
+
+Syntax:
+
+```
+ENTRYPOINT ["executable", "argument"]
+```
+
+Example:
+
+```
+ENTRYPOINT ["python"]
+```
+
+When you execute:
+
+```
+docker run mypython app.py
+```
+
+Docker effectively executes:
+
+```
+python app.py
+```
+
+The command-line arguments are passed to the ENTRYPOINT.
+
+**2.12 LABEL**
+
+**Purpose:** Adds metadata to a Docker Image in the form of key-value pairs.
+
+Syntax:
+
+```
+LABEL key="value"
+```
+
+Example:
+
+```
+LABEL maintainer="developer@example.com"
+LABEL version="1.0"
+LABEL environment="production"
+```
+
+Labels help identify and organize images.
+
+**2.13 ARG**
+
+**Purpose:** Defines variables that can be passed during the image build process.
+
+Syntax:
+
+```
+ARG VARIABLE_NAME
+```
+
+Example:
+
+```
+ARG APP_VERSION=1.0
+
+RUN echo "Building version $APP_VERSION"
+```
+
+To pass a different value:
+
+```
+docker build --build-arg APP_VERSION=2.0 -t myapp .
+```
+
+**Difference between ARG and ENV:**
+
+| ARG | ENV |
+| --- | --- |
+| Used during image building | Available during building and container runtime |
+| Can be overridden using `--build-arg` | Can be overridden using `-e` when running a container |
+| Not automatically available in the running container | Persists in the image configuration |
+| Useful for build-time configuration | Useful for runtime configuration |
+
+Neither should be used to pass sensitive credentials into an image build.
+
+**2.14 Comments (#)**
+
+Comments explain what a Dockerfile instruction does.
+
+Example:
+
+```
+# Use Python as the base image
+FROM python:3.12
+
+# Set working directory
+WORKDIR /app
+```
+
+Lines beginning with `#` are treated as comments, except for special parser directives such as syntax directives.
+
+**CMD vs ENTRYPOINT** 
+
+Both CMD and ENTRYPOINT define what happens when a container starts, but they have different purposes.
+
+This is one of the most commonly asked Docker interview questions.
+
+**CMD**
+
+CMD specifies the default command or default arguments for a container.
+
+```
+FROM ubuntu:22.04
+
+CMD ["echo", "Hello Docker"]
+```
+
+Run:
+
+```
+docker run myimage
+```
+
+Output:
+
+```
+Hello Docker
+```
+
+Now run:
+
+```
+docker run myimage echo "Hello World"
+```
+
+Output:
+
+```
+Hello World
+```
+
+The command supplied at runtime replaces the default CMD.
+
+**ENTRYPOINT**
+
+ENTRYPOINT defines the main executable that runs when the container starts.
+
+```
+FROM ubuntu:22.04
+
+ENTRYPOINT ["echo", "Hello"]
+```
+
+Run:
+
+```
+docker run myimage
+```
+
+Output:
+
+```
+Hello
+```
+
+Run:
+
+```
+docker run myimage Docker
+```
+
+Output:
+
+```
+Hello Docker
+```
+
+The additional argument is passed to ENTRYPOINT rather than replacing it.
+
+**Using CMD and ENTRYPOINT together**
+
+They are commonly used together.
+
+```
+FROM ubuntu:22.04
+
+ENTRYPOINT ["echo"]
+
+CMD ["Hello Docker"]
+```
+
+Run:
+
+```
+docker run myimage
+```
+
+Output:
+
+```
+Hello Docker
+```
+
+Run:
+
+```
+docker run myimage Welcome
+```
+
+Output:
+
+```
+Welcome
+```
+
+Here:
+
+- ENTRYPOINT defines the main executable (`echo`).
+- CMD supplies default arguments (`Hello Docker`).
+- Arguments provided when running the container replace the default CMD arguments.
+
+**Comparison**
+
+| CMD | ENTRYPOINT |
+| --- | --- |
+| Defines the default command or arguments | Defines the main executable |
+| Easily overridden by runtime command arguments | Remains active unless explicitly overridden |
+| Provides default behavior | Establishes the main behavior |
+| Can be used independently | Can be used independently |
+| Can provide default arguments to ENTRYPOINT | Can receive arguments from CMD |
+
+Remember this simple statement:
+
+**ENTRYPOINT defines what to execute, while CMD defines the default arguments or command to execute.**
+
+**Shell form vs Exec form**
+
+Dockerfile instructions such as RUN, CMD, and ENTRYPOINT support different forms.
+
+**Shell form:**
+
+```
+CMD python app.py
+```
+
+**Exec form:**
+
+```
+CMD ["python", "app.py"]
+```
+
+The exec form uses a JSON array and generally provides better process and signal handling because it executes the application directly rather than through a shell.
+
+For application startup commands, prefer exec form unless shell behavior is specifically needed.
+
+#### **Complete Dockerfile Example**
+
+Consider a simple Python application.
+
+**Dockerfile:**
+
+```
+# 1. Base image
+FROM python:3.12-slim
+
+# 2. Metadata
+LABEL maintainer="developer@example.com"
+
+# 3. Set environment variable
+ENV APP_ENV=production
+
+# 4. Set working directory
+WORKDIR /app
+
+# 5. Copy dependency file
+COPY requirements.txt .
+
+# 6. Install dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 7. Copy application files
+COPY . .
+
+# 8. Create a mount point
+VOLUME ["/app/data"]
+
+# 9. Document application port
+EXPOSE 8000
+
+# 10. Start the application
+CMD ["python", "app.py"]
+```
+
+**Explanation of the execution sequence**
+
+| Step | Instruction | What happens? |
+| --- | --- | --- |
+| 1 | FROM | Loads Python base image |
+| 2 | LABEL | Adds image metadata |
+| 3 | ENV | Sets production environment |
+| 4 | WORKDIR | Creates and selects `/app` |
+| 5 | COPY | Copies requirements file |
+| 6 | RUN | Installs Python dependencies |
+| 7 | COPY | Copies application code |
+| 8 | VOLUME | Declares persistent storage location |
+| 9 | EXPOSE | Documents port 8000 |
+| 10 | CMD | Defines the startup command |
+
+This Dockerfile is a recipe. It is not executing the application immediately. It first creates an image, and that image can subsequently be used to create containers.
+
+### **Docker Images**
+
+A **Docker Image** is a lightweight, standalone package containing everything required to run an application.
+
+It includes:
+
+- Application source code.
+- Runtime environment.
+- Required libraries and dependencies.
+- System tools.
+- Configuration.
+- Filesystem contents.
+
+If a Dockerfile is a recipe, a Docker Image is the packaged product created from that recipe.
+
+**Characteristics of Docker Images**
+
+1. **Read-only:** The image's layers are immutable.
+2. **Layered:** Images consist of multiple layers.
+3. **Reusable:** Multiple containers can be created from the same image.
+4. **Portable:** Images can be transferred between compatible Docker environments.
+5. **Shareable:** Images can be uploaded to and downloaded from registries.
+6. **Versionable:** Tags can identify different versions of an image.
+
+#### **Components of a Docker Image**
+
+There are three important concepts to understand:
+
+**A. Base Image**
+
+A base image is the starting point used to build another Docker Image. It provides the foundational environment for an application.
+
+Examples:
+
+| Base Image | Purpose |
+| --- | --- |
+| `ubuntu:22.04` | Ubuntu Linux environment |
+| `python:3.12` | Python runtime |
+| `node:22` | Node.js runtime |
+| `nginx:latest` | Nginx web server |
+| `mysql:8.4` | MySQL database |
+
+Example:
+
+```
+FROM python:3.12
+```
+
+Here, the Python 3.12 image becomes the foundation for the new image.
+
+You don't need to install Python manually because it is already included in the base image.
+
+**Types of images:**
+
+- Base images: Foundational images such as Ubuntu.
+- Official images: Maintained images for popular software, such as Python and Nginx.
+- Custom images: Images created by developers for their applications.
+
+**B. Docker Image Layers**
+
+A Docker Image is not stored as one large, monolithic file. It is composed of multiple read-only filesystem layers.
+
+Each filesystem-changing instruction in a Dockerfile can contribute a layer.
+
+For example:
+
+```
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install -r requirements.txt
+
+COPY . .
+
+CMD ["python", "app.py"]
+```
+
+**Advantages of image layers:**
+
+1. **Layer Reusability:** Different images can share the same base layers.
+2. **Caching:** Docker can reuse unchanged layers during subsequent builds.
+3. **Faster Builds:** Reusing cached layers avoids repeating unnecessary work.
+4. **Storage Efficiency:** Shared layers can be stored only once locally.
+5. **Distribution Efficiency:** Registries can transfer only missing layers when possible.
+
+**How does Docker layer caching work?**
+
+Suppose your Dockerfile looks like this:
+
+```
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install -r requirements.txt
+
+COPY . .
+
+CMD ["python", "app.py"]
+```
+
+Now imagine you modify only `app.py`.
+
+Docker can reuse the cached layers for:
+
+- Python base image.
+- Working directory.
+- Requirements file.
+- Dependency installation.
+
+It then rebuilds the affected application-copy layer and any subsequent affected instructions.
+
+This makes subsequent builds faster.
+
+**Important:** If an earlier instruction changes, the cache for dependent later instructions may become invalid.
+
+**C. Docker Registry**
+
+A Docker Registry is a storage and distribution system for Docker Images.
+
+It allows developers to:
+
+- Download images.
+- Upload custom images.
+- Share images with team members.
+- Maintain multiple image versions.
+
+Examples:
+
+- Docker Hub.
+- Amazon Elastic Container Registry (ECR).
+- Google Artifact Registry.
+- Harbor.
+
+Docker Hub is the default public registry used by Docker when no other registry is specified.
+
+#### **Building a Docker Image and Creating a Container**
+
+There are three main steps:
+
+1. Write a Dockerfile.
+2. Build a Docker Image.
+3. Run a Docker Container.
+
+**Step 1: Create a Dockerfile**
+
+Create a project directory:
+
+```
+my-python-app/
+│
+├── Dockerfile
+├── requirements.txt
+└── app.py
+```
+
+**requirements.txt**
+
+```
+Flask==3.1.0
+```
+
+**app.py**
+
+```
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "Hello, Docker!"
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
+```
+
+Notice that we use `0.0.0.0` instead of `127.0.0.1`.
+
+This allows the application to accept connections through the container's network interface.
+
+**Dockerfile**
+
+```
+# Base image
+FROM python:3.12-slim
+
+# Working directory
+WORKDIR /app
+
+# Copy requirements
+COPY requirements.txt .
+
+# Install dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application
+COPY app.py .
+
+# Document application port
+EXPOSE 5000
+
+# Start application
+CMD ["python", "app.py"]
+```
+
+**Step 2: Build the Docker Image**
+
+Open your terminal in the project directory.
+
+Execute:
+
+```
+docker build -t mypython-app:v1 .
+```
+
+Let's understand the command:
+
+| Part | Meaning |
+| --- | --- |
+| `docker build` | Starts image building |
+| `-t` | Assigns a name and tag |
+| `mypython-app` | Image name |
+| `v1` | Image version tag |
+| `.` | Current directory as build context |
+
+Docker will:
+
+1. Read the Dockerfile.
+2. Download the Python base image if needed.
+3. Set the working directory.
+4. Copy the requirements file.
+5. Install dependencies.
+6. Copy application files.
+7. Create the final image.
+
+**Step 3: Verify the Docker Image**
+
+Execute:
+
+```
+docker images
+```
+
+Example output:
+
+```
+REPOSITORY      TAG       IMAGE ID
+mypython-app    v1        abc123456789
+```
+
+This confirms that your image has been created.
+
+**Step 4: Run the Container**
+
+Execute:
+
+```
+docker run -d -p 5000:5000 --name mycontainer1 mypython-app:v1
+```
+
+Explanation:
+
+| Option | Meaning |
+| --- | --- |
+| `-d` | Runs the container in background |
+| `-p` | Maps host port to container port |
+| `5000:5000` | Host port 5000 → Container port 5000 |
+| `--name` | Assigns a custom container name |
+| `mypython-app:v1` | Image used to create the container |
+
+**Step 5: Verify the Container**
+
+```
+docker ps
+```
+
+This displays the currently running containers.
+
+To see both running and stopped containers:
+
+```
+docker ps -a
+```
+
+**Step 6: Access the Application**
+
+Open your browser:
+
+```
+http://localhost:5000
+```
+
+Expected output:
+
+```
+Hello, Docker!
+```
+
+You have successfully built a Docker Image and used it to run a Python application inside a Docker Container.
+
+### **Docker Image Commands**
+
+| Purpose | Syntax | Command | Extra |
+| --- | --- | --- | --- |
+| Lists local images | docker images | `docker images` |  |
+| Downloads an image | docker pull <image-name>:<tag> | `docker pull nginx` |  |
+| Builds an image | docker build -t <image-name>:<tag> . | `docker build -t app:v1 .` | docker build -t myapp:v1 -f path/to/Dockerfile . |
+| Displays image details | docker image inspect <image-name> | `docker image inspect nginx` |  |
+| Displays build history | docker image history <image-name> | `docker image history nginx` |  |
+| Creates another tag | docker image tag <source-image> <target-image> | `docker image tag app:v1 app:v2` |  |
+| Removes an image reference | docker rmi <image-name> | `docker rmi app:v1` |  |
+| Removes dangling images | docker image prune | `docker image prune` |                |
+| Removes unused images | docker image prune -a   | `docker image prune -a` | Be careful with `-a`: it can remove images you intended to reuse later, requiring them to be downloaded or rebuilt. |
+| Filters images | docker image ls -f "reference=mypython-app” | `docker image ls -f ...` | To filter dangling images:                 docker image ls -f "dangling=true” |
+| Saves an image to an archive | docker image save -o myimage.tar mypython-app:v1 | `docker image save` | Saves a Docker Image into a TAR archive.
+
+This is useful when transferring an image between machines without using a registry. |
+| Loads an image from an archive | docker image load -i myimage.tar | `docker image load` | Loads an image from a previously saved TAR archive. |
+| Searches Docker Hub | docker search ubuntu | `docker search ubuntu` |  |
+
+### **Docker Image Optimization**
+
+Docker optimization focuses on reducing image size, improving build speed, minimizing security risks, and making containers efficient.
+
+**A. Docker Image Optimization Techniques**
+
+1. **Use lightweight base images:** Prefer minimal images such as Alpine or slim variants when compatible with your application.
+2. **Use multi-stage builds:** Build the application in one stage and copy only the required output into the final image.
+3. **Combine RUN commands:** Reduce unnecessary image layers by combining related commands.
+4. **Remove unnecessary files:** Clean package caches, temporary files, and build dependencies.
+5. **Use** `.dockerignore`**:** Exclude unnecessary files such as `node_modules`, `.git`, `.venv`, and cache folders from the build context.
+6. **Optimize build cache:** Place instructions that change less frequently before instructions that change frequently.
+7. **Use specific image tags:** Avoid relying on `latest`; use explicit versions for predictable builds.
+8. **Run as a non-root user:** Improve container security by avoiding root privileges.
+9. **Use environment variables:** Keep configuration separate from the image.
+10. **Avoid unnecessary dependencies:** Install only the packages required to run the application.
+
+**B. Docker Optimization Tools**
+
+| Tool | Purpose |
+| --- | --- |
+| **Docker Slim** | Reduces image size by removing unnecessary files and dependencies. |
+| **Dive** | Analyzes Docker image layers and identifies wasted space. |
+| **Hadolint** | Checks Dockerfiles for errors and best practices. |
+| **Docker BuildKit** | Improves build performance through caching and parallel execution. |
+| **Trivy** | Scans container images for security vulnerabilities. |
+
+**C. Useful Commands**
+
+```
+# Remove unused images
+docker image prune
+
+# Remove all unused images
+docker image prune -a
+
+# View image layer history
+docker history image_name
+
+# Inspect image details
+docker image inspect image_name
+
+# Build using BuildKit
+DOCKER_BUILDKIT=1 docker build -t myapp .
+```
+
+**D. Benefits of Docker Optimization**
+
+- Smaller Docker images.
+- Faster image builds and deployments.
+- Reduced storage and bandwidth usage.
+- Improved container security.
+- Better resource utilization.
+- Easier maintenance and scalability.
+
+**Interview Tip:** Docker optimization primarily involves reducing image size, improving build caching, minimizing dependencies, using multi-stage builds, and following container security best practices.
+
+### **Practical Example : Building an Apache Web Server Image**
+
+**Step 1: Create a project directory**
+
+```
+apache-server/
+│
+└── Dockerfile
+```
+
+Create a file named exactly:
+
+```
+Dockerfile
+```
+
+**Step 2: Write the Dockerfile**
+
+```
+# Use Ubuntu as the base image
+FROM ubuntu:22.04
+
+# Avoid interactive package installation prompts
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install Apache
+RUN apt-get update && \
+    apt-get install -y apache2 apache2-utils && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# Document port 80
+EXPOSE 80
+
+# Start Apache in the foreground
+CMD ["apache2ctl", "-D", "FOREGROUND"]
+```
+
+**Explanation**
+
+| Instruction | Explanation |
+| --- | --- |
+| `FROM ubuntu:22.04` | Uses Ubuntu as the base image |
+| `ENV` | Prevents interactive package installation prompts |
+| `RUN` | Updates package lists and installs Apache |
+| `apt-get clean` | Removes downloaded package cache |
+| `EXPOSE 80` | Documents the Apache listening port |
+| `CMD` | Starts Apache in the foreground |
+
+**Why do we use FOREGROUND?**
+
+Docker expects the container's main process to remain running.
+
+If Apache starts in the background and the main process exits, the container may stop.
+
+Running Apache in the foreground keeps the main process active.
+
+**Step 3: Build the Image**
+
+```
+docker build -t mywebserver:v1 .
+```
+
+Here:
+
+- `docker build` starts image building.
+- `-t` assigns an image name and tag.
+- `mywebserver` is the image name.
+- `v1` is the image version.
+- `.` represents the current build context.
+
+**Step 4: Verify the Image**
+
+```
+docker images
+```
+
+You should see:
+
+```
+REPOSITORY      TAG
+mywebserver     v1
+```
+
+**Step 5: Create and Run the Container**
+
+```
+docker run -d -p 8080:80 --name apache-container mywebserver:v1
+```
+
+Explanation:
+
+- `-d` runs the container in the background.
+- `-p 8080:80` maps host port 8080 to container port 80.
+- `--name` assigns the container name.
+- `mywebserver:v1` specifies the image.
+
+**Step 6: Access the Apache Server**
+
+Open your browser:
+
+```
+http://localhost:8080
+```
+
+You should see the default Apache welcome page.
+
+## **Docker Hub**
+
+**Docker Hub** is a cloud-based container image registry used to store, share, download, and distribute Docker images.
+
+- Developers can push their own images to Docker Hub.
+- Other developers can pull and use those images.
+- Supports **Public and Private repositories**.
+- Helps teams share consistent application environments.
+- Integrates with CI/CD pipelines for automated image builds and deployments.
+
+**Example:** You build a Docker image for your application and push it to Docker Hub. Another developer can pull that image and run it without manually installing all its dependencies.
+
+### **Docker Hub vs Docker Registry**
+
+| Docker Hub | Docker Registry |
+| --- | --- |
+| Cloud-based image hosting service. | General service for storing Docker images. |
+| Managed by Docker. | Can be self-hosted or provided by a cloud provider. |
+| Supports public and private repositories. | Access and configuration depend on implementation. |
+| Includes features such as webhooks and image scanning. | Features depend on the registry setup. |
+
+### **Creating a Docker Hub Account and Repository**
+
+1. Visit Docker Hub.
+2. Create an account or sign in.
+3. Navigate to **Repositories**.
+4. Click **Create Repository**.
+5. Enter a repository name and description.
+6. Select visibility:
+    - **Public:** Anyone can access and pull the image.
+    - **Private:** Only authorized users can access the image.
+
+### **Important Docker Hub Commands**
+
+| Command | Purpose |
+| --- | --- |
+| `docker login` | Authenticate with Docker Hub. |
+| `docker logout` | Log out from Docker Hub. |
+| `docker search nginx` | Search for images. |
+| `docker pull nginx` | Download an image. |
+| `docker images` | List local images. |
+| `docker push username/repo:tag` | Upload an image. |
+| `docker tag image new-name:tag` | Assign a new image tag. |
+
+### **Pulling an Image from Docker Hub**
+
+```
+# Search for an image
+docker search nginx
+
+# Download the image
+docker pull nginx
+
+# Verify downloaded image
+docker images
+```
+
+### **Pushing Your Own Image to Docker Hub**
+
+**Step 1: Build an image**
+
+```
+docker build -t myapp .
+```
+
+**Step 2: Log in**
+
+```
+docker login
+```
+
+**Step 3: Tag the image**
+
+```
+docker tag myapp username/myapp:v1
+```
+
+**Step 4: Push the image**
+
+```
+docker push username/myapp:v1
+```
+
+Your image will now be available in your Docker Hub repository.
+
+### **Understanding Docker Image Tags**
+
+A **tag** identifies a particular version of an image.
+
+Example:
+
+```
+docker tag myapp username/myapp:v1
+docker tag myapp username/myapp:v2
+```
+
+- `v1` and `v2` are tags.
+- Tags help manage different application versions.
+- You can push a specific version to Docker Hub.
+
+```
+docker push username/myapp:v1
+docker push username/myapp:v2
+```
+
+To push all locally available tags of a repository:
+
+```
+docker push -a username/myapp
+```
+
+### **Private Docker Hub Repository**
+
+A private repository restricts image access to authorized users.
+
+Steps:
+
+1. Create a repository on Docker Hub.
+2. Select **Private** visibility.
+3. Tag your local image with the repository name.
+4. Log in using `docker login`.
+5. Push your image.
+
+```
+docker tag myapp username/private-app:v1
+docker login
+docker push username/private-app:v1
+```
+
+Only users with the required permissions can access the private image.
+
+### **Important Docker Hub Features**
+
+| Feature | Description |
+| --- | --- |
+| Image Repositories | Store and distribute Docker images. |
+| Automated Builds | Build images automatically when source code changes. |
+| Webhooks | Trigger notifications or actions when images are updated. |
+| Image Scanning | Identify known security vulnerabilities. |
+| Team Collaboration | Manage users, teams, and repository permissions. |
+| Official Images | Provides trusted, maintained images. |
+| Activity Monitoring | Tracks repository activities such as pushes and pulls. |
+
+### **Docker Hub Usage and Rate Limits**
+
+- Docker Hub applies image pull limits depending on account type.
+- Excessive pulls can result in throttling or restrictions.
+- A `429` HTTP status code indicates that a rate limit has been exceeded.
+- Authenticated users generally receive higher pull limits than anonymous users.
+- Check your Docker Hub account's Usage page to monitor consumption.
+
+**Ways to optimize usage:**
+
+- Cache frequently used images locally.
+- Avoid unnecessary image pulls in CI/CD pipelines.
+- Remove outdated images.
+- Monitor storage and bandwidth usage.
+
+Pull limits and account allowances can change; check current Docker Hub documentation for exact limits.
+
+### **Docker Hub Security Best Practices**
+
+1. Use trusted base images, such as Official Images.
+2. Prefer smaller base images to reduce the attack surface.
+3. Use multi-stage builds to exclude unnecessary build tools.
+4. Scan images regularly for vulnerabilities.
+5. Keep base images and dependencies updated.
+6. Use private repositories for confidential images.
+7. Use access tokens instead of passwords for automated authentication.
+8. Never expose credentials inside Dockerfiles or source code.
+9. Maintain a Software Bill of Materials (SBOM) to track image dependencies.
+
+**GitHub vs Docker Hub**
+
+| GitHub | Docker Hub |
+| --- | --- |
+| Stores source code. | Stores Docker images. |
+| Supports version control using Git. | Supports image versions using tags. |
+| Used for code collaboration. | Used for image distribution. |
+| Integrates with CI/CD tools. | Integrates with Docker and CI/CD tools. |
+
+**Remember:** GitHub stores your application's code, whereas Docker Hub stores the built Docker images.
+
+## **Docker Compose**
+
+**Docker Compose** is a tool used to define, configure, and manage multi-container Docker applications using a single YAML configuration file.
+
+Instead of running multiple `docker run` commands separately, we can define all services in one file and manage them together.
+
+**Key Features**
+
+- **Single Configuration:** Define all application services in one YAML file.
+- **Multiple Containers:** Manage components such as frontend, backend, database, and cache.
+- **Networking:** Containers communicate using service names.
+- **Easy Management:** Start, stop, rebuild, and remove multiple containers with simple commands.
+- **Persistent Storage:** Configure volumes to preserve application data.
+
+**Why Do We Need Docker Compose?**
+
+Consider an application containing:
+
+- Flask application (Backend)
+- Redis (Cache/Database)
+
+Without Docker Compose, we must manually create and configure each container.
+
+With Docker Compose, we define both services in one file and start them together.
+
+| Without Compose | With Compose |
+| --- | --- |
+| Run containers individually. | Manage services together. |
+| Configure networking manually. | Automatic network creation. |
+| Maintain multiple commands. | Single YAML configuration. |
+| More manual effort. | Easier management. |
+
+### **Docker Compose YAML File**
+
+Docker Compose uses a YAML file, commonly named:
+
+`compose.yaml` or `docker-compose.yml`
+
+Example:
+
+```
+services:
+  app:
+    build: .
+    ports:
+      - "5000:5000"
+
+  redis:
+    image: redis:alpine
+```
+
+**Important Terminologies**
+
+| Keyword | Description |
+| --- | --- |
+| `services` | Defines application components/containers. |
+| `image` | Specifies the Docker image to use. |
+| `build` | Builds an image using a Dockerfile. |
+| `ports` | Maps container ports to host ports. |
+| `volumes` | Provides persistent storage or mounts files. |
+| `environment` | Defines environment variables. |
+| `env_file` | Loads environment variables from a file. |
+| `networks` | Defines communication networks between services. |
+| `depends_on` | Controls service startup order. |
+| `command` | Overrides the default container command. |
+| `working_dir` | Sets the working directory inside the container. |
+
+### **Docker Compose Services**
+
+A **service** represents a component of an application that Compose manages, such as:
+
+- Web server
+- Backend API
+- Database
+- Cache service
+
+Each service has its own configuration and typically runs one or more containers.
+
+Example:
+
+```
+services:
+  web:
+    image: nginx
+
+  database:
+    image: postgres
+```
+
+Here, `web` and `database` are two separate services.
+
+### **Docker Compose Networking**
+
+Docker Compose automatically creates a default network for the application.
+
+- All services can communicate through this network.
+- Services can use their service names as hostnames.
+- No need to manually find container IP addresses.
+
+Example:
+
+```
+services:
+  app:
+    build: .
+
+  redis:
+    image: redis:alpine
+```
+
+Inside the application, connect to Redis using:
+
+```
+redis = Redis(host="redis", port=6379)
+```
+
+Here, `redis` is the service name.
+
+**Custom Networks**
+
+Custom networks allow us to separate services and control communication.
+
+Example:
+
+```
+services:
+  frontend:
+    image: nginx
+    networks:
+      - frontend-net
+
+  backend:
+    image: python:slim
+    networks:
+      - frontend-net
+      - backend-net
+
+  database:
+    image: postgres
+    networks:
+      - backend-net
+
+networks:
+  frontend-net:
+  backend-net:
+```
+
+Here:
+
+- Frontend communicates with Backend.
+- Backend communicates with Database.
+- Frontend cannot directly communicate with Database through these networks.
+
+### **Docker Compose Volumes**
+
+Volumes provide persistent storage for container data.
+
+Even if containers are stopped, removed, or recreated, data stored in named volumes can remain available.
+
+Example:
+
+```
+services:
+  database:
+    image: postgres
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:
+```
+
+Here, `db-data` stores PostgreSQL data persistently.
+
+**Types of Storage Mounts**
+
+- **Named Volume:** Managed by Docker and useful for persistent application data.
+- **Bind Mount:** Maps a specific host directory or file into a container.
+- **Anonymous Volume:** Docker creates a volume without an explicitly assigned name.
+
+### **Environment Variables in Docker Compose**
+
+Environment variables allow us to pass configuration values to containers without hardcoding them into application code.
+
+**Method 1: Using** `environment`
+
+```
+services:
+  database:
+    image: postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+```
+
+**Method 2: Using** `env_file`
+
+```
+services:
+  app:
+    image: myapp
+    env_file:
+      - .env
+```
+
+`.env` file:
+
+```
+DATABASE_URL=mongodb://database:27017
+API_KEY=your_api_key
+```
+
+**Best Practice:** Avoid committing sensitive credentials or API keys to GitHub.
+
+### **Docker Compose depends_on**
+
+`depends_on` controls the startup order of services.
+
+Example:
+
+```
+services:
+  app:
+    image: myapp
+    depends_on:
+      - database
+
+  database:
+    image: postgres
+```
+
+Here, Compose starts the database service before starting the application service.
+
+**Important:** `depends_on` alone does not guarantee that the database is ready to accept connections. Use health checks and readiness conditions when application startup depends on service availability.
+
+### **Installing Docker Compose**
+
+Docker Compose V2 is included with Docker Desktop for Windows and macOS.
+
+To verify installation:
+
+```
+docker compose version
+```
+
+On Ubuntu/Linux, install the Compose plugin using Docker's official installation instructions.
+
+**Note:** Modern Docker Compose uses `docker compose` (with a space). Older Compose V1 used `docker-compose` (with a hyphen).
+
+### **Practical Example: Flask + Redis**
+
+Let's create a multi-container application using Flask and Redis.
+
+**Project Structure**
+
+```
+gfg_docker_compose/
+│
+├── app.py
+├── requirements.txt
+├── Dockerfile
+└── compose.yaml
+```
+
+**Step 1: Create requirements.txt**
+
+```
+flask
+redis
+```
+
+**Step 2: Create app.py**
+
+```
+from flask import Flask, request, jsonify
+from redis import Redis
+
+app = Flask(__name__)
+
+redis = Redis(
+    host="redis",
+    port=6379,
+    db=0,
+    decode_responses=True
+)
+
+@app.route("/", methods=["GET", "POST"])
+def animals():
+
+    if request.method == "POST":
+        name = request.json["name"]
+        redis.rpush("animals", name)
+        return jsonify({"status": "success"})
+
+    return jsonify(redis.lrange("animals", 0, -1))
+```
+
+**Step 3: Create Dockerfile**
+
+```
+FROM python:3-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 5000
+
+CMD ["flask", "--app", "app", "run", "--host=0.0.0.0"]
+```
+
+**Step 4: Create compose.yaml**
+
+```
+services:
+  app:
+    build: .
+    ports:
+      - "5000:5000"
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:alpine
+```
+
+**Step 5: Start the application**
+
+```
+docker compose up --build
+```
+
+- Builds the Flask application image.
+- Downloads the Redis image if needed.
+- Creates and starts both services.
+- Creates a network for communication.
+
+**Step 6: Access the application**
+
+Open:
+
+`http://localhost:5000`
+
+To test POST functionality, send:
+
+```
+{
+  "name": "Lion"
+}
+```
+
+The application stores the name in Redis.
+
+A GET request returns the stored animal names.
+
+**Step 7: Stop the application**
+
+```
+docker compose down
+```
+
+This stops and removes the containers and Compose-created network. Named volumes are retained by default unless explicitly removed.
+
+### **Important Docker Compose Commands**
+
+| Command | Purpose |
+| --- | --- |
+| `docker compose up` | Creates and starts services. |
+| `docker compose up -d` | Starts services in detached mode. |
+| `docker compose up --build` | Builds images before starting services. |
+| `docker compose down` | Stops and removes containers and networks. |
+| `docker compose stop` | Stops running services without removing containers. |
+| `docker compose start` | Starts existing stopped containers. |
+| `docker compose ps` | Lists Compose containers and their status. |
+| `docker compose logs` | Displays service logs. |
+| `docker compose logs app` | Displays logs of a specific service. |
+| `docker compose build` | Builds or rebuilds service images. |
+| `docker compose pull` | Pulls service images from registries. |
+| `docker compose exec app bash` | Executes a command inside a running service container. |
+| `docker compose config` | Validates and displays the Compose configuration. |
+
+### **Benefits of Docker Compose**
+
+- Simplifies multi-container application management.
+- Reduces manual configuration.
+- Provides automatic service networking.
+- Supports persistent storage through volumes.
+- Makes application environments easier to reproduce.
+- Simplifies local development and testing.
+- Makes it easier to share application configurations across teams.
+
+## Docker Engine and Storage
+
+By default, Docker containers store data in their **writable layer**. When a container is deleted, this data is also removed.
+
+Docker provides storage options to keep data available beyond a container's lifecycle.
+
+**Main storage types:**
+
+1. **Docker Volumes** – Docker-managed persistent storage.
+2. **Bind Mounts** – Connects a host file or directory to a container.
+3. **tmpfs Mounts** – Temporary, memory-based storage.
+4. **Named Pipes** – Used for communication between containers and host processes, mainly on Windows.
+
+### **Docker Volumes**
+
+Docker volumes are Docker-managed storage locations used to persist container data independently of the container.
+
+They are the **preferred method for persistent storage** in Docker.
+
+**Key Features**
+
+- **Persistence:** Data remains even after a container is deleted.
+- **Data Sharing:** Multiple containers can use the same volume.
+- **Performance:** Better I/O performance compared to the container writable layer.
+- **Backup and Recovery:** Volumes can be backed up and restored.
+- **Independent Storage:** Data is stored separately from the container.
+
+**Important Docker Volume Commands**
+
+| Purpose | Command |
+| --- | --- |
+| Create volume | `docker volume create my-volume` |
+| List volumes | `docker volume ls` |
+| Inspect volume | `docker volume inspect my-volume` |
+| Remove volume | `docker volume rm my-volume` |
+| Remove unused volumes | `docker volume prune` |
+
+**Mounting a Volume to a Container**
+
+```
+docker run -it -v my-volume:/app/data ubuntu
+```
+
+- `my-volume` – Name of the Docker volume.
+- `/app/data` – Location inside the container.
+
+**Important:** The volume remains available even if the container is removed.
+
+**Docker Volume Storage Location**
+
+- Linux: `/var/lib/docker/volumes/`
+- Windows with Docker Desktop: Volumes are stored inside Docker Desktop's Linux environment.
+
+### **Bind Mounts**
+
+Bind mounts connect a specific file or directory from the host machine to a location inside a container.
+
+**Key Features**
+
+- Host files can be accessed by both Docker containers and normal host processes.
+- Requires a specific host filesystem path.
+- Useful for sharing source code during development.
+- Containers can modify or delete host files, creating potential security risks.
+- Not managed as easily through Docker CLI as volumes.
+
+**Example:**
+
+```
+docker run -it \
+  -v /host/project:/app \
+  ubuntu
+```
+
+Here, `/host/project` is the host directory and `/app` is its location inside the container.
+
+### **tmpfs Mounts**
+
+tmpfs mounts provide temporary storage using the host machine's RAM instead of disk storage.
+
+**Key Features**
+
+- Data is temporary and disappears when the container stops.
+- Stores data in memory.
+- Primarily available on Linux.
+- Cannot be shared between multiple containers.
+- Useful for temporary or sensitive data that should not be written to disk.
+
+**Example:**
+
+```
+docker run --tmpfs /app/temp ubuntu
+```
+
+### **Named Pipes**
+
+Named pipes are special mounts mainly used with Docker on Windows.
+
+**Key Features**
+
+- Enable communication between containers and host processes.
+- Primarily used in Windows environments.
+- Designed for communication, not persistent data storage.
+
+**Docker Storage Types – Quick Comparison**
+
+| Feature | Volumes | Bind Mounts | tmpfs | Named Pipes |
+| --- | --- | --- | --- | --- |
+| Storage location | Docker-managed | Host filesystem | RAM | Communication endpoint |
+| Persistent | Yes | Yes | No | Not applicable |
+| Host file access | Indirect | Direct | No | Yes, for communication |
+| Main use | Persistent data | Development/files | Temporary data | Communication |
+
+### **Docker Container Backup**
+
+Docker allows you to save a container's filesystem as an image and export that image into a TAR file.
+
+**Steps to Back Up a Container**
+
+**Step 1: Create a container**
+
+```
+docker run -it ubuntu bash
+```
+
+Create a file inside it:
+
+```
+echo "geeksforgeeks" > geeksforgeeks.txt
+ls
+```
+
+**Step 2: Get the container ID**
+
+```
+docker container ls
+```
+
+**Step 3: Commit the container**
+
+Create an image snapshot:
+
+```
+docker commit -p <container-id> my-backup
+```
+
+**Step 4: Save the image as a TAR file**
+
+```
+docker save -o ~/my-backup.tar my-backup
+```
+
+The backup image is now saved locally as `my-backup.tar`.
+
+**Step 5: Push the image to Docker Hub**
+
+```
+docker login
+docker tag my-backup username/my-backup:latest
+docker push username/my-backup:latest
+```
+
+**Important:** `docker commit` saves the container's filesystem changes, but it does not back up the contents of mounted volumes. Volumes need a separate backup.
+
+### **Managing Docker Volumes**
+
+Docker CLI provides commands to create, inspect, list, and remove volumes.
+
+**Create a Volume**
+
+```
+docker volume create vol-demo
+```
+
+**Mount Volume with a Container**
+
+```
+docker run -it -v vol-demo:/app/data ubuntu
+```
+
+**List All Volumes**
+
+```
+docker volume ls
+```
+
+**Inspect a Volume**
+
+```
+docker volume inspect vol-demo
+```
+
+**Remove a Specific Volume**
+
+```
+docker volume rm vol-demo
+```
+
+A volume cannot normally be removed while it is being used by a container.
+
+**Remove All Unused Volumes**
+
+```
+docker volume prune
+```
+
+**Remove All Volumes**
+
+```
+docker volume rm $(docker volume ls -q)
+```
+
+This command removes volumes that are not in use. Check carefully before running it.
+
+**Remove a Container and Its Anonymous Volumes**
+
+```
+docker rm -v <container-id>
+```
+
+This is useful for removing associated anonymous volumes. It does not remove named volumes.
+
+### **Advantages of Docker Volumes**
+
+1. **Data Persistence:** Data remains available even after containers are deleted or recreated.
+2. **Data Sharing:** Multiple containers can access the same volume.
+3. **Isolation:** Application data is stored separately from the container.
+4. **Easy Backup:** Data can be backed up and restored.
+5. **Migration:** Volumes make moving data between environments easier.
+6. **Resource Management:** Data can be modified without changing the container.
+
+### **Why Should We Clean Docker Volumes?**
+
+Unused volumes can consume significant disk space.
+
+Cleaning them helps to:
+
+- Free up disk space.
+- Remove unnecessary or outdated data.
+- Improve resource management.
+- Reduce the accumulation of unused storage.
+- Remove old data that may contain sensitive information.
+
+**Cleanup commands:**
+
+```
+# List volumes
+docker volume ls
+
+# Remove unused volumes
+docker volume prune
+
+# Remove a specific volume
+docker volume rm <volume_name>
+```
+
+### **Why Do We Need to Mount Volumes?**
+
+In a microservices architecture, multiple Docker containers may need to access the same files or directories.
+
+Copying the same data into every container increases image size and makes synchronization difficult.
+
+**Benefits:**
+
+- Multiple containers can access shared files.
+- Avoids duplicate data across containers.
+- Changes made by one container can be accessed by others.
+- Centralized storage makes data easier to manage.
+- Data remains available beyond the container lifecycle.
+
+### **Create and Manage Docker Volumes**
+
+**Step 1: List Existing Volumes**
+
+```
+docker volume ls
+```
+
+**Step 2: Create a Volume**
+
+```
+docker volume create geeksforgeeks
+```
+
+**Step 3: Inspect a Volume**
+
+```
+docker volume inspect geeksforgeeks
+```
+
+Displays details such as the volume name, driver, and mountpoint.
+
+**Step 4: Remove a Volume**
+
+```
+docker volume rm geeksforgeeks
+```
+
+**Note:** Make sure the volume is not being used by a container before removing it. Removing a volume permanently deletes its stored data.
+
+### **Mount a Volume Inside a Container**
+
+Use the `-v` flag with `docker run`.
+
+```
+docker run -it \
+  -v geeksforgeeks:/shared-volume \
+  --name my-container-01 \
+  ubuntu
+```
+
+Explanation:
+
+- `geeksforgeeks` – Name of the Docker volume.
+- `/shared-volume` – Directory inside the container.
+- `my-container-01` – Container name.
+- `ubuntu` – Base image.
+
+**Create a File Inside the Volume**
+
+Inside the container:
+
+```
+cd /shared-volume
+
+echo "GeeksforGeeks" > geeksforgeeks.txt
+
+ls
+
+exit
+```
+
+The file is stored in the mounted volume, not just the container's writable layer.
+
+### **Share a Volume Between Multiple Containers**
+
+Docker allows multiple containers to mount the same named volume.
+
+Changes made by one container become visible to the others.
+
+**Step 1: Create a Volume**
+
+```
+docker volume create shared-data
+```
+
+**Step 2: Run Container A**
+
+```
+docker run -d \
+  --name container-a \
+  -v shared-data:/data \
+  busybox sleep 3600
+```
+
+Here, `/data` is the mount location inside Container A.
+
+**Step 3: Add Data in Container A**
+
+```
+docker exec container-a sh -c "echo 'Hello from A' > /data/message.txt"
+```
+
+**Step 4: Run Container B with the Same Volume**
+
+```
+docker run -d \
+  --name container-b \
+  -v shared-data:/data \
+  busybox sleep 3600
+```
+
+**Step 5: Access Container A's Data from Container B**
+
+```
+docker exec container-b cat /data/message.txt
+```
+
+Output:
+
+```
+Hello from A
+```
+
+Key Concept
+
+Both containers access the same underlying volume. Therefore, data written by Container A can be read by Container B.
+
+**Important:** If multiple containers write to the same files simultaneously, the application must handle file locking and data consistency.
+
+### **Share Data Using Bind Mounts**
+
+Bind mounts allow multiple containers to access the same directory from the host machine.
+
+**Step 1: Create a Directory on the Host**
+
+Linux/macOS:
+
+```
+mkdir -p /tmp/shared-data
+echo "Hello from host" > /tmp/shared-data/host.txt
+```
+
+**Step 2: Run Container A**
+
+```
+docker run -d \
+  --name container-a \
+  -v /tmp/shared-data:/data \
+  busybox sleep 3600
+```
+
+**Step 3: Run Container B**
+
+```
+docker run -d \
+  --name container-b \
+  -v /tmp/shared-data:/data \
+  busybox sleep 3600
+```
+
+**Step 4: Access the Host File from Container B**
+
+```
+docker exec container-b cat /data/host.txt
+```
+
+Output:
+
+```
+Hello from host
+```
+
+Changes made through the host directory or either container are visible through the shared mount.
+
+**Difference Between** `-v` **and** `--mount`
+
+Both options are used to mount volumes and bind mounts inside containers.
+
+| Feature | `-v` / `--volume` | `--mount` |
+| --- | --- | --- |
+| Syntax | Short and concise | Explicit and detailed |
+| Ease of use | Beginner-friendly | More configuration options |
+| Basic mounting | Supported | Supported |
+| Advanced options | Limited syntax | More flexible |
+| Volume drivers | Supported | More detailed configuration |
+| Recommended for | Simple use cases | Complex configurations |
+
+**Example Using** `-v`
+
+```
+docker run -d -v my-volume:/app/data ubuntu
+```
+
+**Example Using** `--mount`
+
+```
+docker run -d \
+  --mount type=volume,source=my-volume,target=/app/data \
+  ubuntu
+```
+
+**Remember:** `-v` is shorter, while `--mount` provides a more explicit way to configure mounts.
+
+### **Use Volumes with Docker Compose**
+
+Docker Compose allows you to define and mount volumes directly inside a Compose YAML file.
+
+Example:
+
+```
+services:
+  frontend:
+    image: node:lts
+    volumes:
+      - mongovol:/data/db
+
+volumes:
+  mongovol:
+```
+
+**Explanation**
+
+- `services`: Defines application services/containers.
+- `frontend`: Name of the service.
+- `image`: Specifies the Docker image.
+- `volumes`: Defines mounts for the service.
+- `mongovol:/data/db`: Mounts the named volume at `/data/db` inside the container.
+- Top-level `volumes`: Declares the named volume.
+
+**Important:** The example demonstrates volume syntax. In a real application, mount a volume at the correct data directory for the service. For MongoDB, `/data/db` belongs to the MongoDB container, not a Node.js frontend container.
+
+### **Start a Container with a Volume – MongoDB Example**
+
+MongoDB stores its database files inside `/data/db` in the official MongoDB image.
+
+```
+docker volume create mongovol
+```
+
+Start MongoDB:
+
+```
+docker run -d \
+  --name mongo \
+  -v mongovol:/data/db \
+  -e MONGO_INITDB_ROOT_USERNAME=devdb \
+  -e MONGO_INITDB_ROOT_PASSWORD=devdb123 \
+  mongo
+```
+
+Explanation:
+
+- `mongovol` – Named volume.
+- `/data/db` – MongoDB data directory.
+- `-e` – Sets environment variables.
+- Username and password – MongoDB root credentials.
+
+The database data remains stored in the volume even if the MongoDB container is removed.
+
+### **Populate a Volume Using a Container**
+
+A volume can be populated with data by mounting it inside a container and writing files to it.
+
+**Step 1: Create a Volume**
+
+```
+docker volume create my_volume
+```
+
+**Step 2: Run a Container with the Volume**
+
+```
+docker run -d \
+  --name mongo \
+  -v my_volume:/data/db \
+  mongo
+```
+
+**Step 3: Verify Volume Contents**
+
+```
+docker run --rm \
+  -v my_volume:/data/db \
+  busybox ls /data/db
+```
+
+This runs a temporary BusyBox container to inspect the mounted directory.
+
+### **Share Data Between Machines**
+
+Docker volumes can share data between containers on the same Docker host.
+
+However, sharing data across different machines requires additional storage solutions.
+
+Examples:
+
+- **NFS (Network File System):** Allows machines to access shared network storage.
+- **Amazon S3:** Cloud object storage for files and backups.
+- **Network Storage:** Provides shared storage accessible across multiple servers.
+
+**Volume Drivers**
+
+Docker supports volume drivers to connect volumes to different storage backends.
+
+Create a volume using a driver:
+
+```
+docker volume create --driver <driver-name> <volume-name>
+```
+
+For example:
+
+```
+docker volume create --driver local my-volume
+```
+
+The `local` driver is Docker's standard local volume driver.
+
+For remote storage, a suitable volume driver or storage integration must be configured.
+
+### **NFS Volume Example**
+
+A named volume can be configured to use an NFS server through the local volume driver's options.
+
+```
+docker volume create \
+  --driver local \
+  --opt type=nfs \
+  --opt o=addr=<NFS_SERVER_IP>,rw \
+  --opt device=:/path/to/shared-data \
+  nfs-data
+```
+
+Mount it inside a container:
+
+```
+docker run -d \
+  --name nfs-client \
+  -v nfs-data:/data \
+  busybox sleep 3600
+```
+
+Here:
+
+- `type=nfs` – Specifies Network File System.
+- `addr` – NFS server address.
+- `device` – Exported directory on the NFS server.
+- `nfs-data` – Docker volume name.
+
+**Note:** An NFS server and an exported directory must already be configured and reachable.
+
+### **Persist Changes Using Docker Volumes**
+
+Follow these steps to preserve application data:
+
+1. Create a Docker volume.
+2. Mount it to a container.
+3. Write or modify files inside the mounted directory.
+4. Stop or remove the container.
+5. Start another container using the same volume.
+6. Verify that the previous data is still available.
+
+Example:
+
+```
+# Create volume
+docker volume create my_volume
+
+# Run container
+docker run -d --name app1 -v my_volume:/app ubuntu sleep 3600
+
+# Create a file
+docker exec app1 sh -c "echo 'Persistent Data' > /app/data.txt"
+
+# Remove container
+docker rm -f app1
+
+# Run another container using the same volume
+docker run --rm -v my_volume:/app ubuntu cat /app/data.txt
+```
+
+Output:
+
+```
+Persistent Data
+```
+
+This demonstrates data persistence across container lifecycles.
+
+## **Docker Networking**
+
+Docker Networking allows containers to communicate with:
+
+- Other containers.
+- The Docker host machine.
+- External systems and the internet.
+
+Every container has an isolated network environment. Docker networking connects these isolated environments when communication is required.
+
+### **Core Networking Concepts**
+
+**A. Network Namespaces**
+
+A network namespace provides network isolation.
+
+Each container gets its own:
+
+- Network interfaces.
+- IP addresses.
+- Routing tables.
+- Network configuration.
+
+**Example:** Two containers can have separate IP addresses even though they run on the same physical machine.
+
+Think of network namespaces as separate networking environments for individual containers.
+
+**B. veth Pairs (Virtual Ethernet Pairs)**
+
+A veth pair consists of two connected virtual network interfaces.
+
+One interface is generally placed inside the container, while the other connects to the host-side network infrastructure.
+
+**Working:**
+
+1. Docker creates a virtual Ethernet pair.
+2. One end is attached to the container.
+3. The other end connects to a Docker bridge.
+4. Traffic travels between the container and the bridge through this connection.
+
+Think of it as a virtual network cable connecting a container to the Docker network.
+
+**C. iptables**
+
+iptables is a Linux firewall and packet-filtering system.
+
+Docker uses networking rules to manage:
+
+- Network address translation (NAT).
+- Port publishing.
+- Packet forwarding.
+- Network filtering.
+
+**Example:**
+
+When you execute:
+
+```
+docker run -d -p 8080:80 nginx
+```
+
+Docker configures networking so that traffic arriving at host port 8080 can reach container port 80.
+
+Note: Modern Docker installations may use different firewall backends, including iptables or nftables.
+
+### **Docker Network Drivers**
+
+A network driver determines how containers communicate.
+
+There are six important network types to understand.
+
+**1. Bridge Network**
+
+Default for standalone containers
+
+- Creates a private network on one Docker host.
+- Containers can communicate internally.
+- Port publishing is needed for external access.
+- User-defined bridges support container-name DNS.
+
+**2. Host Network**
+
+- Shares the host's network namespace.
+- No separate container IP network.
+- Avoids the usual bridge NAT overhead.
+- Available primarily on Linux; Docker Desktop has platform-specific limitations.
+
+**3. None Network**
+
+- Disables normal external networking.
+- Provides network isolation.
+- Useful for specialized workloads.
+
+**4. Overlay Network**
+
+- Connects containers across multiple Docker hosts.
+- Commonly used with Docker Swarm.
+- Useful for distributed applications.
+
+**5. Macvlan Network**
+
+- Assigns a MAC address to a container.
+- Makes containers appear as separate physical devices on the network.
+- Useful for legacy applications and network integration.
+
+**6. User-defined Bridge**
+
+- A bridge network created manually.
+- Supports automatic DNS resolution.
+- Containers can communicate using names.
+- Recommended over the default bridge for most multi-container applications.
+
+**Important distinction:** User-defined bridge is not a separate driver. It is a bridge network configured by the user.
+
+**Network Driver Comparison**
+
+| Driver | Communication | Main purpose |
+| --- | --- | --- |
+| Bridge | Same host | Standard applications |
+| Host | Host network | Direct network access |
+| None | No normal external network | Isolation |
+| Overlay | Multiple hosts | Distributed applications |
+| Macvlan | Physical LAN | Separate network identities |
+
+### **Essential Docker Network Commands**
+
+These commands help create, inspect and manage Docker networks.
+
+**1. List all networks**
+
+```
+docker network ls
+```
+
+Displays all available Docker networks.
+
+**2. Create a network**
+
+```
+docker network create my-network
+```
+
+Create a bridge network by default.
+
+Explicitly specify the driver:
+
+```
+docker network create --driver bridge my-network
+```
+
+**3. Inspect a network**
+
+```
+docker network inspect my-network
+```
+
+Displays:
+
+- Network ID.
+- Driver.
+- Subnet.
+- Gateway.
+- Connected containers.
+
+**4. Connect a container to a network**
+
+```
+docker network connect my-network container-a
+```
+
+Connects an existing container to an existing network.
+
+**5. Disconnect a container**
+
+```
+docker network disconnect my-network container-a
+```
+
+Removes the container from that network.
+
+**6. Remove a network**
+
+```
+docker network rm my-network
+```
+
+The network cannot be removed while containers are attached to it.
+
+**7. Remove unused networks**
+
+```
+docker network prune
+```
+
+Removes unused networks.
+
+Tip: Inspect before pruning because unused networks may still be useful for future work.
+
+### **Docker Port Mapping**
+
+Port mapping connects a port on the Docker host to a port inside a container.
+
+Containers run in isolated network environments. Even when an application listens on a container port, external users cannot automatically access it.
+
+Port mapping makes the application accessible from outside the container.
+
+**Port Mapping Syntax**
+
+```
+docker run -p HOST_PORT:CONTAINER_PORT IMAGE
+```
+
+For example:
+
+```
+docker run -d -p 8080:80 nginx
+```
+
+| Component | Meaning |
+| --- | --- |
+| 8080 | Host port |
+| 80 | Container port |
+| nginx | Docker image |
+| -d | Detached mode |
+
+**How port mapping works**
+
+**Browser**
+
+`http://localhost:8080`
+
+Port mapping: 8080 → 80
+
+**Nginx Container**
+
+`Container port 80`
+
+When you open `http://localhost:8080`, Docker forwards the traffic to port 80 inside the Nginx container.
+
+#### **Port Mapping with Different Protocols**
+
+Syntax:
+
+```
+docker run -p HOST_PORT:CONTAINER_PORT/PROTOCOL IMAGE
+```
+
+Examples:
+
+**TCP (default):**
+
+```
+docker run -p 8080:80/tcp nginx
+```
+
+**UDP:**
+
+```
+docker run -p 5353:53/udp some-image
+```
+
+**Specific host IP:**
+
+```
+docker run -p 127.0.0.1:8080:80 nginx
+```
+
+This binds the published port to the host's loopback interface.
+
+### **Pulling an Image from Docker Hub**
+
+A cloud-based container registry where developers can find, store and share Docker images.
+
+Important concepts:
+
+- Image repository: Stores Docker images.
+- Image tags: Identify different image versions.
+- Official images: Maintained or published by trusted upstream projects.
+- Docker Pull: Downloads images from a registry.
+
+**Step 1: Pull Nginx image**
+
+```
+docker pull nginx
+```
+
+This downloads the Nginx image to your local machine.
+
+**Step 2: Verify downloaded images**
+
+```
+docker images
+```
+
+**Step 3: Run an Nginx container**
+
+```
+docker run -d -p 8080:80 --name webhost nginx
+```
+
+Explanation:
+
+- `docker run`: Creates and starts a container.
+- `-d`: Runs in the background.
+- `-p 8080:80`: Maps host port 8080 to container port 80.
+- `--name webhost`: Assigns a container name.
+- `nginx`: Specifies the image.
+
+**Step 4: Verify the container**
+
+```
+docker ps
+```
+
+**Step 5: Open the application**
+
+Open your browser:
+
+```
+http://localhost:8080
+```
+
+You should see the Nginx welcome page.
+
+**Step 6: Inspect the container**
+
+```
+docker inspect webhost
+```
+
+Check published ports:
+
+```
+docker port webhost
+```
+
+**Important:** `EXPOSE` in a Dockerfile is documentation/metadata about the container port. It does not publish that port to the host. Use `-p` or `--publish` to publish it.
+
+### **Exposing a Local React Application Using Docker**
+
+Now let's understand how to containerize a React application.
+
+**Step 1: Create a React application**
+
+```
+npx create-react-app gfg
+```
+
+Alternatively, you can use an existing React project.
+
+**Step 2: Create a Dockerfile**
+
+Create a file named `Dockerfile` in the project root.
+
+The original example uses older Node and React versions. A modern development example is:
+
+```
+FROM node:22-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm ci
+
+COPY . .
+
+EXPOSE 3000
+
+CMD ["npm", "start"]
+```
+
+For this example, the project must have a `start` script and the development server must listen on `0.0.0.0`, not just `localhost`.
+
+Create a `.dockerignore` file too:
+
+```
+node_modules
+.git
+build
+dist
+.env
+```
+
+**Step 3: Build the Docker image**
+
+```
+docker build -t basic-react-app .
+```
+
+Here:
+
+- `docker build`: Builds an image.
+- `-t`: Assigns a tag/name.
+- `.`: Uses the current directory as the build context.
+
+**Step 4: Run the container**
+
+```
+docker run -d -p 3000:3000 --name react-app basic-react-app
+```
+
+**Step 5: Access the application**
+
+```
+http://localhost:3000
+```
+
+Your React application is now running inside a Docker container.
+
+Production note: For a real deployment, use a multi-stage build and serve the React production build through Nginx or another production web server instead of using the development server.
+
+### **Docker Data Persistence**
+
+Docker containers are designed to be replaceable.
+
+When a container is deleted, its writable filesystem is deleted too.
+
+Consider a MongoDB container:
+
+1. You start MongoDB inside a container.
+2. You insert 100 customer records.
+3. You remove the container.
+4. You create a new container.
+
+Without persistent storage, the old records are lost with the removed container.
+
+**Data persistence** ensures that important information remains available even after a container stops or is removed.
+
+**Why is it important?**
+
+- Protects database records.
+- Stores application files.
+- Shares files between containers.
+- Maintains logs and configuration.
+- Supports container recreation.
+
+### **Types of Docker Storage**
+
+Docker provides three major mount types:
+
+**1. Docker Volumes :** Production preferred. Data is stored in a location managed by Docker.
+
+**2. Bind Mounts :** Maps an existing host file or directory directly into a container.
+
+**3. tmpfs Mounts :** Stores temporary data in host memory rather than persistent disk storage. Mainly available on Linux.
+
+### **Share Data Between Two Containers Using Volumes**
+
+**Scenario:** Container A creates a file. Container B accesses the same file.
+
+**Step 1: Create a volume**
+
+```
+docker volume create shared-data
+```
+
+**Step 2: Run Container A**
+
+```
+docker run -d \
+  --name container-a \
+  -v shared-data:/data \
+  busybox sleep 3600
+```
+
+Explanation:
+
+- `busybox`: Lightweight Linux image.
+- `shared-data`: Docker volume name.
+- `/data`: Mount location inside the container.
+- `sleep 3600`: Keeps the container running.
+
+**Step 3: Write data inside Container A**
+
+```
+docker exec container-a sh -c "echo 'Hello from A' > /data/message.txt"
+```
+
+**Step 4: Run Container B with the same volume**
+
+```
+docker run -d \
+  --name container-b \
+  -v shared-data:/data \
+  busybox sleep 3600
+```
+
+**Step 5: Read the file from Container B**
+
+```
+docker exec container-b cat /data/message.txt
+```
+
+Expected output
+
+```
+Hello from A
+```
+
+Both containers access the same Docker volume.
+
+**Key takeaway:** Both containers use the same storage location, so changes made by one container can be accessed by the other.
+
+### **Share Data Between Containers Using Bind Mounts**
+
+**Step 1: Create a host directory**
+
+Linux/macOS:
+
+```
+mkdir -p /tmp/shared-data
+
+echo "Hello from host" > /tmp/shared-data/host.txt
+```
+
+Windows PowerShell alternative:
+
+```
+New-Item -ItemType Directory -Force C:\shared-data
+
+Set-Content C:\shared-data\host.txt "Hello from host"
+```
+
+**Step 2: Run Container A**
+
+Linux/macOS:
+
+```
+docker run -d \
+  --name container-a \
+  -v /tmp/shared-data:/data \
+  busybox sleep 3600
+```
+
+Windows PowerShell:
+
+```
+docker run -d --name container-a -v C:\shared-data:/data busybox sleep 3600
+```
+
+**Step 3: Run Container B**
+
+Linux/macOS:
+
+```
+docker run -d \
+  --name container-b \
+  -v /tmp/shared-data:/data \
+  busybox sleep 3600
+```
+
+Windows PowerShell:
+
+```
+docker run -d --name container-b -v C:\shared-data:/data busybox sleep 3600
+```
+
+**Step 4: Read the shared file**
+
+```
+docker exec container-b cat /data/host.txt
+```
+
+Expected output:
+
+```
+Hello from host
+```
+
+Both containers can access the same host directory.
+
+### **Docker Volume Drivers**
+
+Volume drivers determine where and how Docker stores volume data.
+
+Two examples from your material:
+
+**1. Local Driver**
+
+The local driver is Docker's built-in volume driver.
+
+It stores data on the Docker host.
+
+Create a volume:
+
+```
+docker volume create \
+  --driver local \
+  GFG-Volume
+```
+
+Inspect:
+
+```
+docker volume inspect GFG-Volume
+```
+
+The local driver is commonly used for standard persistent storage.
+
+**2. REX-Ray Driver**
+
+REX-Ray is an external Docker volume plugin that historically provided integration with external storage platforms.
+
+It can support storage solutions beyond local disk, depending on the configured backend.
+
+It requires separate installation and configuration.
+
+**Important:** REX-Ray is an older ecosystem example, not a default modern Docker requirement. Modern deployments may use cloud-provider storage integrations, CSI drivers in Kubernetes, or other storage plugins.
+
+### `-v` **vs** `--mount`
+
+Both flags are used to mount storage into Docker containers.
+
+However, their syntax and flexibility differ.
+
+**Using** `-v`
+
+Short and simple syntax.
+
+For a volume:
+
+```
+docker run -d \
+  -v shared-data:/data \
+  nginx
+```
+
+For a bind mount:
+
+```
+docker run -d \
+  -v /host/directory:/container/directory \
+  nginx
+```
+
+**Using** `--mount`
+
+More explicit and flexible syntax.
+
+For a volume:
+
+```
+docker run -d \
+  --mount type=volume,source=shared-data,target=/data \
+  nginx
+```
+
+For a bind mount:
+
+```
+docker run -d \
+  --mount type=bind,source=/host/directory,target=/data \
+  nginx
+```
+
+**Comparison**
+
+| Feature | `-v` | `--mount` |
+| --- | --- | --- |
+| Syntax | Short | Explicit |
+| Readability | Simple | Clear |
+| Advanced options | More limited syntax | More flexible |
+| Mount types | Volume, bind, tmpfs | Volume, bind, tmpfs |
+| Best for | Quick commands | Precise configuration |
+
+**Important difference:** With `-v`, a missing host directory in a bind mount is generally created automatically. With `--mount type=bind`, the source directory must exist by default.
+
+**Read-only mounts**
+
+You can prevent a container from modifying mounted files.
+
+Using `-v`:
+
+```
+docker run -v /host/data:/data:ro nginx
+```
+
+Using `--mount`:
+
+```
+docker run \
+  --mount type=bind,source=/host/data,target=/data,readonly \
+  nginx
+```
+
+## **Docker Registry**
+
+A **Docker Registry** is a centralized system used to store, manage, and distribute Docker images.
+
+It allows developers to upload (push) and download (pull) images whenever required.
+
+**Key Features**
+
+- Stores Docker images in repositories.
+- Uses tags to manage different image versions.
+- Supports pushing and pulling images.
+- Can be public, private, cloud-hosted, or self-hosted.
+- Supports authentication and access control.
+- Integrates with CI/CD pipelines.
+
+### **Components of Docker Registry**
+
+| Component | Meaning |
+| --- | --- |
+| Docker Image | Blueprint used to create Docker containers. |
+| Docker Registry | Storage system for Docker images. |
+| Docker Hub | Official cloud-based registry provided by Docker. |
+| Docker Login | Authenticates the Docker CLI with a registry. |
+| Authentication | Ensures authorized users can access private images. |
+
+### **Different Types of Docker Registries**
+
+| Registry | Description |
+| --- | --- |
+| Docker Hub | Default and widely used public registry. |
+| Amazon ECR | AWS-managed container registry. |
+| Google Artifact Registry (GAR) | Google Cloud registry for container images and artifacts. |
+| Azure Container Registry (ACR) | Microsoft's managed registry for Azure. |
+| GitLab Container Registry | Integrated with GitLab CI/CD. |
+| Docker Registry | Open-source registry for self-hosting. |
+| Harbor | Enterprise-grade registry with security scanning and RBAC. |
+| JFrog Artifactory | Manages Docker images and other software packages. |
+
+### **Docker Registry vs Docker Repository**
+
+These two terms are related but different.
+
+| Docker Registry | Docker Repository |
+| --- | --- |
+| Stores and distributes images. | Stores related versions of an image. |
+| Contains multiple repositories. | Contains multiple image tags. |
+| Example: Docker Hub | Example: `nginx` |
+
+**Example:**
+
+- Registry: Docker Hub
+- Repository: `nginx`
+- Tags: `latest`, `1.25`, `alpine`
+
+`nginx:latest` refers to the `nginx` repository with the `latest` tag.
+
+### **Docker Image Naming Convention**
+
+A Docker image follows this naming format:
+
+```
+[registry_hostname/][username/]<image_name>[:<tag>]
+```
+
+| Component | Meaning | Example |
+| --- | --- | --- |
+| Registry hostname | Registry storing the image | `docker.io` |
+| Username | Repository owner | `bitnami` |
+| Image name | Repository/image name | `mongodb` |
+| Tag | Image version | `1.0.1` |
+
+**Important:**
+
+- Registry hostname is optional. Docker Hub is the default.
+- Username is optional for official images.
+- Image name is required.
+- Tag is optional; if omitted, Docker defaults to `latest`.
+
+Example:
+
+```
+docker pull nginx:latest
+```
+
+### **Image Types on Docker Hub**
+
+| Image Type | Maintained By | Examples |
+| --- | --- | --- |
+| Official Images | Docker | `ubuntu`, `nginx`, `redis` |
+| Verified Publisher Images | Trusted companies | Microsoft, Oracle, Bitnami |
+| User Images | Docker community | `username/image_name` |
+
+Official and verified publisher images generally provide stronger provenance signals, but images should still be checked for security and maintenance.
+
+### **Basic Docker Registry Commands**
+
+**Step 1: Start a Local Registry**
+
+```
+docker run -d -p 5000:5000 \
+  --restart=always \
+  --name registry \
+  registry:2
+```
+
+Explanation:
+
+- `-d` – Runs the container in the background.
+- `-p 5000:5000` – Maps host port 5000 to container port 5000.
+- `--restart=always` – Automatically restarts the container.
+- `--name registry` – Assigns the container name.
+- `registry:2` – Uses the Docker Registry image, version 2.
+
+**Step 2: Pull an Image from Docker Hub**
+
+```
+docker pull ubuntu:latest
+```
+
+**Step 3: Tag the Image for Your Local Registry**
+
+```
+docker image tag ubuntu:latest localhost:5000/gfg-image
+```
+
+**Step 4: Push the Image to Your Registry**
+
+```
+docker push localhost:5000/gfg-image
+```
+
+**Step 5: Pull the Image from Your Registry**
+
+```
+docker pull localhost:5000/gfg-image
+```
+
+**Step 6: Stop the Registry**
+
+```
+docker container stop registry
+```
+
+**Step 7: Remove the Registry Container**
+
+```
+docker container rm registry
+```
+
+**Note:** The registry container should use persistent storage if you want its stored images to survive container removal. The commands above do not configure a persistent volume.
+
+### **How Does a Docker Registry Work?**
+
+A Docker Registry provides a centralized location for storing and distributing images.
+
+1. Developers build Docker images.
+2. Images are tagged with a repository name and version.
+3. Developers push images to a registry.
+4. Other developers or deployment servers pull those images.
+5. Containers are created using the downloaded images.
+
+### **Importance of Docker Registries**
+
+- Stores images built during CI pipelines.
+- Provides a shared location for images.
+- Manages image versions using tags.
+- Supports access control for private images.
+- Helps scan images for vulnerabilities.
+- Makes images available across development, testing, and production environments.
+
+### **Docker Hub – Pushing Your Own Image**
+
+Docker Hub is the default public registry used by many developers.
+
+**Steps to Push an Image to Docker Hub**
+
+**Step 1: Create a Docker Hub account**
+
+Create an account on Docker Hub.
+
+**Step 2: Create a repository**
+
+Create a repository and choose whether it should be public or private.
+
+**Step 3: Build a Docker image**
+
+```
+docker build -t username/express-app .
+```
+
+If no tag is specified, Docker uses `latest`.
+
+**Step 4: Run the image locally**
+
+```
+docker run -p 3000:3000 username/express-app
+```
+
+**Step 5: Login to Docker Hub**
+
+```
+docker login
+```
+
+**Step 6: Push the image**
+
+```
+docker push username/express-app
+```
+
+**Step 7: Push a specific version**
+
+```
+docker build -t username/express-app:0.0.1 .
+docker push username/express-app:0.0.1
+```
+
+**Step 8: Pull the image**
+
+```
+docker pull username/express-app:latest
+```
+
+### **Private Docker Registry**
+
+A **Private Docker Registry** is a dedicated storage and distribution system for Docker images hosted on your own infrastructure or private cloud.
+
+It allows organizations to store and distribute proprietary images securely.
+
+**Why Use a Private Registry?**
+
+1. **Security:** Keeps proprietary images within a controlled environment.
+2. **Performance:** Faster image transfers within an internal network.
+3. **Cost Control:** Can reduce external registry storage and data-transfer costs at scale.
+4. **Customization:** Supports integration with internal authentication and storage systems.
+5. **Access Control:** Controls who can push and pull images.
+
+**Steps to Set Up a Private Registry**
+
+**Step 1: Pull the Registry Image**
+
+```
+docker pull registry:2
+```
+
+**Step 2: Run the Registry**
+
+```
+docker run -d -p 5000:5000 \
+  --name localregistry \
+  registry:2
+```
+
+**Step 3: Verify the Registry Container**
+
+```
+docker ps
+```
+
+**Step 4: Pull an Image from Docker Hub**
+
+```
+docker pull ubuntu:18.04
+```
+
+**Step 5: Tag the Image**
+
+```
+docker tag ubuntu:18.04 localhost:5000/ubuntu:18.04
+```
+
+Here:
+
+- `localhost:5000` – Local registry address.
+- `ubuntu` – Repository name.
+- `18.04` – Image tag.
+
+**Step 6: Push the Image to the Private Registry**
+
+```
+docker push localhost:5000/ubuntu:18.04
+```
+
+**Step 7: Pull the Image from the Private Registry**
+
+```
+docker pull localhost:5000/ubuntu:18.04
+```
+
+The image is now available from your local registry.
+
+Security Note
+
+The basic local registry setup above does not configure authentication or TLS. It is suitable for local learning, but a production registry should use HTTPS, authentication, access controls, and persistent storage.
+
+### **Different Container Registry Services**
+
+**Amazon Elastic Container Registry (ECR)**
+
+- Fully managed registry provided by AWS.
+- Integrates with Amazon ECS and EKS.
+- Supports image scanning and encryption.
+- Provides image lifecycle policies.
+
+**Google Artifact Registry (GAR)**
+
+- Managed registry provided by Google Cloud.
+- Integrates with Google Kubernetes Engine (GKE).
+- Supports IAM-based access control.
+- Integrates with Google Cloud Build.
+
+**Azure Container Registry (ACR)**
+
+- Managed registry provided by Microsoft Azure.
+- Integrates with Azure Kubernetes Service (AKS).
+- Supports role-based access control.
+- Supports geo-replication.
+
+**Harbor**
+
+- Open-source container registry.
+- Supports role-based access control (RBAC).
+- Provides vulnerability scanning.
+- Supports image replication.
+- Can be deployed on-premises or in the cloud.
+
+**GitLab Container Registry**
+
+- Integrated with GitLab CI/CD.
+- Supports image versioning.
+- Provides container scanning capabilities.
+- Uses project-level permissions.
+
+**JFrog Artifactory**
+
+- Manages Docker images and other software packages.
+- Supports artifact replication.
+- Provides access control.
+- Supports advanced artifact search.
+
+### **How to Choose the Right Container Registry?**
+
+Consider these factors:
+
+1. **Requirements:** Decide between cloud-hosted and self-hosted registries.
+2. **Features:** Check access control, vulnerability scanning, and CI/CD integration.
+3. **Security:** Look for encryption, authentication, and compliance support.
+4. **Scalability:** Ensure it can handle increasing image storage and deployment requirements.
+5. **Cost:** Compare storage, bandwidth, and maintenance costs.
+
+## **Docker Swarm**
+
+**Docker Swarm is a container orchestration tool used to manage multiple Docker containers across multiple machines (nodes) as a single system.**
+
+Let's understand this with an example.
+
+Suppose you build an application consisting of 100 containers:
+
+- 20 containers run your frontend.
+- 30 containers run your backend.
+- 10 containers run your database.
+- 40 containers handle background jobs.
+
+Managing all 100 containers individually would be difficult.
+
+You would need to:
+
+- Check whether every container is running.
+- Restart containers when they fail.
+- Distribute containers across multiple machines.
+- Increase or decrease the number of containers.
+- Update containers without stopping the entire application.
+- Distribute incoming traffic across containers.
+
+This is where **container orchestration** comes into the picture.
+
+### **Container Orchestration**
+
+Container orchestration is the process of automatically managing, deploying, scaling, networking, and maintaining multiple containers.
+
+Think of it this way:
+
+| Without orchestration | With orchestration |
+| --- | --- |
+| Manage containers individually | Manage containers as services |
+| Manually restart failed containers | Automatically replace failed tasks |
+| Manually distribute workloads | Schedule workloads across nodes |
+| Manually scale containers | Scale services using commands |
+| Manage updates individually | Perform rolling updates |
+
+**Docker Swarm performs these orchestration tasks for Docker containers.**
+
+Automating & scaling application infrastructure with Docker Swarm and AWS | by Aalok Trivedi | Medium
+
+medium.com
+
+Concept: A manager coordinates workloads distributed across multiple worker nodes.
+
+### **Why Do We Need Docker Swarm?**
+
+Docker Swarm helps us manage containers efficiently, especially when an application runs across multiple machines.
+
+Its major responsibilities are:
+
+| Function | Explanation |
+| --- | --- |
+| Health checking | Monitors the health of containers and tasks. |
+| Desired state | Maintains the requested number of replicas. |
+| Scaling | Increases or decreases the number of service replicas. |
+| Updates | Updates services without requiring all instances to stop simultaneously. |
+| Deployment | Deploys a defined number of container instances. |
+| Rolling updates | Updates containers gradually. |
+| Load balancing | Distributes incoming traffic across service replicas. |
+| Failure recovery | Reschedules tasks when a node or task fails. |
+
+**Example:**
+
+Suppose your application has 3 replicas of a backend service.
+
+If one replica fails, Swarm can create another task to restore the desired number of replicas.
+
+This is called **self-healing**.
+
+Important: Swarm tries to maintain the desired state, but it cannot guarantee recovery if the cluster lacks sufficient resources.
+
+### **Features of Docker Swarm**
+
+Let's understand the important features individually.
+
+**3.1 Container Scheduling**
+
+Scheduling means deciding which node should run a particular container task.
+
+For example, suppose you have three nodes:
+
+- Node 1: 4 available CPUs
+- Node 2: 2 available CPUs
+- Node 3: 8 available CPUs
+
+The Swarm manager evaluates resource availability and placement constraints when assigning tasks.
+
+**3.2 High Availability**
+
+High availability means keeping an application accessible even when some infrastructure components fail.
+
+Suppose you have multiple worker nodes.
+
+If one worker node goes down, Swarm can reschedule its tasks onto available nodes.
+
+For production environments, multiple manager nodes are also used to improve cluster management availability.
+
+**3.3 Easy Setup**
+
+Docker Swarm is integrated into Docker Engine.
+
+You don't need to install a completely separate orchestration platform to enable Swarm mode.
+
+You can initialize it using:
+
+```
+docker swarm init
+```
+
+**3.4 Cross-Platform Support**
+
+Docker Swarm supports Linux and Windows worker nodes, subject to image and operating-system compatibility.
+
+**3.5 Declarative Configuration**
+
+You can define your desired application configuration in a YAML file.
+
+For example:
+
+```
+version: "3.8"
+
+services:
+  web:
+    image: nginx
+    deploy:
+      replicas: 3
+
+  redis:
+    image: redis
+    deploy:
+      replicas: 2
+```
+
+Here, instead of manually creating every container, you describe the desired services and their replica counts.
+
+Swarm uses this configuration when deploying the stack.
+
+**3.6 Load Balancing**
+
+Swarm distributes incoming traffic across available service replicas.
+
+For example:
+
+Suppose you have three Nginx replicas:
+
+- Nginx 1
+- Nginx 2
+- Nginx 3
+
+Swarm can distribute incoming requests across these replicas using its built-in routing mesh and service load-balancing mechanisms.
+
+**3.7 Service Discovery**
+
+Services can discover and communicate with other services through service names on shared Swarm networks.
+
+For example, a backend service can communicate with a database service using its service name rather than manually maintaining container IP addresses.
+
+**3.8 Self-Healing**
+
+Swarm continuously compares the actual running state with the desired state.
+
+If a task fails, the manager can schedule a replacement task.
+
+This helps maintain application availability.
+
+### **Docker Swarm Architecture**
+
+Docker Swarm architecture consists of multiple Docker hosts connected together to form a cluster.
+
+**Important terminology**
+
+**Node:** An individual machine running Docker Engine that participates in a Swarm cluster.
+
+**Cluster:** A collection of Docker nodes working together as one system.
+
+**Swarm Mode:** Docker Engine's built-in orchestration functionality that enables clustering and service management.
+
+**Service:** A definition of the desired state of an application, including its image, replicas, networking, and other configuration.
+
+**Types of Swarm Nodes**
+
+Docker Swarm has two major types of nodes:
+
+**4.1 Manager Nodes**
+
+Manager nodes are responsible for managing the Swarm cluster.
+
+They receive instructions from users and coordinate the work across the cluster.
+
+**Responsibilities:**
+
+- Maintain the cluster's desired state.
+- Schedule tasks on worker nodes.
+- Manage services and replicas.
+- Allocate task IP addresses.
+- Monitor node availability.
+- Maintain cluster consistency.
+- Provide the Swarm management API.
+
+Think of a manager node as the **administrator of the cluster**.
+
+**Manager Node High Availability**
+
+In production, multiple manager nodes are generally configured.
+
+Common configurations:
+
+| Manager nodes | Purpose |
+| --- | --- |
+| 1 | Development or testing |
+| 3 | Production |
+| 5 | Larger production clusters |
+
+Why use an odd number of managers?
+
+Docker Swarm uses the Raft consensus algorithm to maintain consistent cluster state among managers.
+
+A majority of managers (quorum) must be available for management operations.
+
+| Managers | Majority required |
+| --- | --- |
+| 1 | 1 |
+| 3 | 2 |
+| 5 | 3 |
+| 7 | 4 |
+
+For example, with three managers, one can fail while the remaining two still maintain quorum.
+
+**Important:** If the cluster loses quorum, existing tasks may continue running, but management operations requiring consensus can become unavailable.
+
+**4.2 Worker Nodes**
+
+Worker nodes are responsible for executing the tasks assigned by manager nodes.
+
+**Responsibilities:**
+
+- Receive assigned tasks.
+- Pull the required container images.
+- Start and run containers.
+- Report task status to managers.
+- Execute the application workloads.
+
+Think of a worker node as the **machine that performs the actual work**.
+
+**Manager vs Worker Nodes**
+
+| Manager Node | Worker Node |
+| --- | --- |
+| Manages the cluster | Runs application workloads |
+| Schedules tasks | Executes tasks |
+| Maintains cluster state | Reports task status |
+| Manages services | Runs service containers |
+| Participates in Raft consensus | Does not participate in Raft consensus |
+
+A manager can also run application workloads unless its availability is restricted using node availability settings.
+
+**4.3 Communication Between Nodes**
+
+Swarm nodes communicate using different mechanisms:
+
+- Managers use the Raft consensus protocol to maintain cluster state.
+- Nodes communicate with managers through the Swarm control plane.
+- Overlay networking uses gossip-based mechanisms for certain network information.
+
+Don't confuse Raft and gossip:
+
+**Raft = Manager cluster consistency.**
+
+**Gossip = Distribution of certain network information.**
+
+### **Swarm Tasks and Services**
+
+These are two very important concepts.
+
+**Swarm Task**
+
+A task is the smallest scheduling unit in Docker Swarm.
+
+A task represents an instruction to run a particular container using a specified image and configuration.
+
+The manager assigns tasks to nodes, and the worker executes them.
+
+**Example:**
+
+```
+docker service create --name redis --replicas 3 redis:7
+```
+
+This creates a Redis service with three replicas.
+
+Swarm creates three tasks, each intended to run one Redis container.
+
+**Task Lifecycle**
+
+A task passes through different states during its lifecycle.
+
+| State | Meaning |
+| --- | --- |
+| NEW | Task has been created. |
+| PENDING | Waiting for resources or scheduling. |
+| ASSIGNED | Assigned to a node. |
+| ACCEPTED | Node has accepted the task. |
+| PREPARING | Preparing to run the container. |
+| READY | Ready to be started. |
+| STARTING | Container is starting. |
+| RUNNING | Container is running. |
+| COMPLETE | Task completed successfully. |
+| FAILED | Task failed. |
+| SHUTDOWN | Task was shut down. |
+| REJECTED | Node rejected the task. |
+
+Note: A task is not the same as a service. A service defines the desired configuration, while tasks are the individual execution units created from that configuration.
+
+### **Swarm Service**
+
+A service defines how an application should run in a Swarm cluster.
+
+It specifies information such as:
+
+- Docker image
+- Number of replicas
+- Network configuration
+- Published ports
+- Resource requirements
+- Deployment configuration
+
+Example:
+
+```
+docker service create \
+  --name web \
+  --replicas 3 \
+  -p 8080:80 \
+  nginx
+```
+
+This creates an Nginx service with three replicas.
+
+**Difference Between Task, Container and Service**
+
+| Term | Meaning |
+| --- | --- |
+| Service | Defines the desired application configuration. |
+| Task | Represents an individual scheduled execution. |
+| Container | The actual running or attempted application instance. |
+
+Remember:
+
+**Service → Tasks → Containers**
+
+### **Docker Swarm Stacks**
+
+A Swarm stack is a collection of related services deployed together as one application.
+
+Imagine building an application that requires:
+
+- Frontend: React
+- Backend: FastAPI
+- Database: MongoDB
+- Cache: Redis
+
+Instead of deploying every service separately, you can define them together in a Docker Compose YAML file and deploy them as a stack.
+
+Example:
+
+```
+version: "3.8"
+
+services:
+  frontend:
+    image: nginx
+    ports:
+      - "8080:80"
+    deploy:
+      replicas: 2
+
+  backend:
+    image: my-backend:latest
+    deploy:
+      replicas: 3
+
+  redis:
+    image: redis:7
+    deploy:
+      replicas: 1
+```
+
+Deploy the stack:
+
+```
+docker stack deploy -c docker-compose.yml myapp
+```
+
+List stacks:
+
+```
+docker stack ls
+```
+
+List services in a stack:
+
+```
+docker stack services myapp
+```
+
+Remove a stack:
+
+```
+docker stack rm myapp
+```
+
+**Important distinction:**
+
+- Docker Compose is commonly used to define and run multi-container applications.
+- Docker Swarm Stack uses a Compose-format YAML file to deploy multiple services into a Swarm cluster.
+
+### **Practical: How to Create a Docker Swarm**
+
+Let's understand the commands step by step.
+
+**Step 1: Initialize a Swarm**
+
+Command:
+
+```
+docker swarm init --advertise-addr <MANAGER-IP>
+```
+
+Example:
+
+```
+docker swarm init --advertise-addr 192.168.1.10
+```
+
+Explanation:
+
+- `docker swarm init` initializes a new Swarm cluster.
+- `--advertise-addr` specifies the address other nodes should use to communicate with this manager.
+
+For a local single-machine experiment, you can usually run:
+
+```
+docker swarm init
+```
+
+Avoid using `127.0.0.1` as the advertised address when you want other machines to join. It refers to each machine's own loopback interface.
+
+**Step 2: Check Swarm Status**
+
+```
+docker info
+```
+
+Look for the Swarm section.
+
+It displays information such as:
+
+- Swarm status
+- Node ID
+- Node address
+- Manager status
+- Number of managers
+- Number of nodes
+
+**Step 3: List Swarm Nodes**
+
+```
+docker node ls
+```
+
+This displays the nodes participating in the cluster.
+
+Common columns include:
+
+- ID
+- Hostname
+- Status
+- Availability
+- Manager Status
+
+**Step 4: Generate a Worker Join Command**
+
+On the manager node, execute:
+
+```
+docker swarm join-token worker
+```
+
+Docker displays a command similar to:
+
+```
+docker swarm join --token <WORKER-TOKEN> <MANAGER-IP>:2377
+```
+
+Run this command on the machine you want to add as a worker.
+
+Port `2377` is used for Swarm cluster management communication.
+
+Never share your actual join token publicly because it grants permission to join your cluster.
+
+**Step 5: Create a Service**
+
+```
+docker service create \
+  --replicas 1 \
+  --name gfg \
+  alpine ping docker.com
+```
+
+Explanation:
+
+- `docker service create`: Creates a service.
+- `--replicas 1`: Creates one replica.
+- `--name gfg`: Names the service `gfg`.
+- `alpine`: Uses the Alpine Linux image.
+- `ping docker.com`: Command executed inside the container.
+
+**Step 6: List Services**
+
+```
+docker service ls
+```
+
+Displays all services running in the Swarm.
+
+**Step 7: Scale the Service**
+
+Suppose we want two replicas instead of one.
+
+```
+docker service scale gfg=2
+```
+
+This changes the desired replica count to two.
+
+**Step 8: Verify Replicas**
+
+```
+docker service ls
+```
+
+You should see the replica count as:
+
+```
+2/2
+```
+
+This means two desired replicas and two running replicas.
+
+To inspect individual tasks:
+
+```
+docker service ps gfg
+```
+
+**Step 9: Remove the Service**
+
+```
+docker service rm gfg
+```
+
+Verify:
+
+```
+docker service ls
+```
+
+The service should no longer appear.
