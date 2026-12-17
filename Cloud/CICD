@@ -1,0 +1,1085 @@
+Imagine you’re building an e-commerce application. You cannot simply write code and immediately give it to customers. Several activities happen between writing code and making it available to users.
+
+SDLC stands for Software Development Life Cycle. It is a structured process used to develop, test, deploy and maintain software.
+
+| Stage | Meaning | Example |
+| --- | --- | --- |
+| Planning | Decide what to build | Build an e-commerce website |
+| Development | Write application code | Develop login functionality |
+| Testing | Verify functionality | Test login with valid credentials |
+| Build | Prepare application for execution | Package application |
+| Deployment | Release application to an environment | Deploy to cloud server |
+| Maintenance | Monitor and fix issues | Fix production bugs |
+
+Let’s consider a real development team. Five developer are working on the same application.
+
+- Developer A develops login.
+- Developer B develops registration.
+- Developer C develops payments.
+- Developer D develops the dashboard.
+- Developer E develops notification.
+
+Each developer writes code independently. Now imagine all five developers submit their changes. What could go wrong?
+
+1. Two developers might modify the same file.
+2. One developer's changes might break another feature.
+3. Dependencies might be missing.
+4. Tests might fail.
+5. The application might build locally but fail on the server.
+6. Deployment might introduce production errors.
+
+If everything is checked manually, the process becomes slow and unreliable. This is the problem CI/CD addresses.
+
+## **Continuous Integration (CI)**
+
+Continuous Integration is a software development practice in which developers frequently integrate their code changes into a shared repository and automated processes validate those changes. 
+
+For Example, Suppose you develop a login feature.
+
+1. Write the login code.
+2. Commit your changes.
+3. Push your code to GitHub.
+4. GitHub Actions detects the push.
+5. An automated workflow starts.
+6. Dependencies are installed.
+7. Tests are executed.
+8. The system reports success or failure.
+
+You don’t need to manually execute every validation step.
+
+**What happens when CI fails?**
+
+Suppose your code has a bug.
+
+Your automated test checks:
+
+```
+def add(a, b):
+    return a + b
+
+def test_add():
+    assert add(2, 3) == 5
+```
+
+Now imagine you accidentally change the implementation:
+
+```
+def add(a, b):
+    return a - b
+```
+
+The test fails.
+
+The CI pipeline identifies the problem before the change is accepted into the main development branch.
+
+This is one of the most important advantages of CI: detecting integration problems early.
+
+## **Continuous Delivery (CD)**
+
+CD = Automatically preparing software so it is always ready for release.
+
+After CI validates your code, the next step is preparing the application for deployment. For example :
+
+1. Code is pushed.
+2. CI tests pass.
+3. Application is built.
+4. Docker image is created.
+5. Image is stored in Docker Hub.
+6. Application is ready to deploy.
+
+In Continuous Delivery, the production release generally requires a human decision or approval.
+
+Imagine your company releases software every Friday. The pipeline automatically builds and tests the latest version throughout the week. On Friday, the release manager approves production deployment. This is a typical Continuous Delivery workflow.
+
+## **Continuous Deployment**
+
+Continuous Deployment takes automation one step further. Continuous Deployment automatically releasing every changes that successfully passes the required pipelines checks into production.
+
+Example:
+
+1. Developer pushes code.
+2. Automated tests pass.
+3. Security checks pass.
+4. Docker image is built.
+5. Image is deployed automatically.
+6. Application becomes available to users
+
+No manual production release approval is needed for each changes.
+
+This is a very common MNC interview question.
+
+| Parameter | CI | Continuous Delivery | Continuous Deployment |
+| --- | --- | --- | --- |
+| Full form | Continuous Integration | Continuous Delivery | Continuous Deployment |
+| Code integration | Yes | Yes | Yes |
+| Automated testing | Yes | Yes | Yes |
+| Application build | Yes | Yes | Yes |
+| Deployment readiness | Not necessarily | Yes | Yes |
+| Production release | Not required | Usually manual approval | Automatic |
+| Automation scope | Code validation | Release preparation | Entire release process |
+
+**Remember this simple difference:**
+
+- CI: Is the code working?
+- Continuous Delivery: Is the software ready to release?
+- Continuous Deployment: Can the software be released automatically?
+
+**An important interview trap**
+
+Continuous Delivery and Continuous Deployment are not interchangeable.
+
+Both automate the delivery pipeline. The key difference is whether production deployment requires a manual release decision.
+
+## Now let’s connect everything.
+
+A CI/CD pipeline is a sequence of automated stages that takes code from development to deployment. 
+
+Think of it as an automated assembly line in a factory.
+
+Raw material enters the factory. Different machines process it. Quality checks happen. The finished product is packaged and delivered.
+
+Similarly, source code enters a CI/CD pipeline and goes through different stages.
+
+image.png
+
+Let's understand every component.
+
+| Component | Responsibility | Technology we'll use |
+| --- | --- | --- |
+| Developer | Writes application code | VS Code |
+| Version Control | Tracks code changes | Git |
+| Repository | Stores source code | GitHub |
+| CI/CD Engine | Executes automation | GitHub Actions |
+| Build | Prepares application | Python |
+| Testing | Checks correctness | Pytest |
+| Security | Scans vulnerabilities | Security scanning tools |
+| Containerization | Packages application | Docker |
+| Registry | Stores Docker images | Docker Hub |
+| Deployment | Releases application | Cloud hosting |
+| Monitoring | Tracks application health | Monitoring tools |
+
+#### **Pipeline stages — in order**
+
+| Stage | What happens? | Example |
+| --- | --- | --- |
+| 1. Source | Code is submitted | Git push |
+| 2. Build | Application is prepared | Install dependencies |
+| 3. Test | Tests are executed | Pytest |
+| 4. Quality | Code quality is checked | Ruff |
+| 5. Security | Vulnerabilities are scanned | Dependency scanning |
+| 6. Package | Deployable artifact is created | Docker image |
+| 7. Publish | Artifact is uploaded | Docker Hub |
+| 8. Deploy | Application is released | Cloud server |
+| 9. Monitor | Application is observed | Health checks |
+
+**Advanced interview concept:**
+
+A CI/CD pipeline is not necessarily one single workflow. It can contain multiple workflows, jobs and stages connected through dependencies.
+
+For example:
+
+- CI workflow: Build and test.
+- CD workflow: Deploy a validated release.
+- Security workflow: Scan code and dependencies.
+
+Refer Version Control Notes, since it’s the pre-requisite of ci/cd.
+
+## **Python Application Structure**
+
+A project structure organizes source code, tests, dependencies and configuration into separate locations.
+
+This matters in CI pipeline becuz it needs to know:
+
+1. Where the application code is.
+2. Which dependencies to install.
+3. Where the tests are.
+4. Which commands to execute.
+
+#### **Automated Testing**
+
+Automated testing uses code to verify whether an application’s functionality behaves as expected.
+
+| Concept | Explanation |
+| --- | --- |
+| Unit testing | Testing individual functions or components |
+| Test case | A specific scenario being tested |
+| Assertion | Compares actual output with expected output |
+| pytest | Python framework for automated testing |
+| Test failure | Actual result does not match expected result |
+| Exception testing | Verifies that invalid operations raise expected errors |
+
+for Example:
+
+| Syntax | Purpose |
+| --- | --- |
+| `def test_function():` | Defines a test case |
+| `assert actual == expected` | Checks expected output |
+| `pytest.raises(ValueError)` | Checks whether an exception occurs |
+| `python -m pytest -v` | Executes tests with detailed output |
+
+def test_calculate_total():
+assert calculate_total(100, 3) == 300
+
+#### **Code Coverage**
+
+Code Coverage measures the percentage of application code executed while running automated tests.
+
+| Command | Purpose |
+| --- | --- |
+| `pip install pytest-cov` | Installs coverage plugin |
+| `--cov=app` | Measures coverage of app |
+| `--cov-report=term-missing` | Displays uncovered line numbers |
+| `--cov-fail-under=80` | Fails if coverage is below 80% |
+
+Python application command :
+
+```
+python -m pytest --cov=app --cov-report=term-missing --cov-fail-under=80 -v
+```
+
+**Remember:** Code coverage measures execution, not whether tests are comprehensive or bug-free.
+
+## **CI Pipeline Stages**
+
+| Stage | Description |
+| --- | --- |
+| Code Push | Developer pushes changes to GitHub |
+| Trigger | GitHub Actions starts the workflow |
+| Checkout | Retrieves repository source code |
+| Environment Setup | Installs/configures Python |
+| Dependencies | Installs required packages |
+| Testing | Executes automated tests |
+| Validation | Checks test and coverage results |
+
+### **GitHub Actions**
+
+GitHub Actions is a CI/CD automation platform that allows developers to automate workflows directly within GitHub repositories.
+
+| Term | Meaning |
+| --- | --- |
+| Workflow | Automated process defined in YAML |
+| Event | Action that triggers a workflow |
+| Job | Group of steps executed on a runner |
+| Runner | Machine that executes workflow jobs |
+| Step | Individual operation within a job |
+| Action | Reusable unit of automation |
+| Artifact | File produced and stored by a workflow |
+
+### **YAML syntax**
+
+**YAML (YAML Ain't Markup Language)** is a human-readable data serialization format used for configuration files.
+
+**A. Basic YAML syntax**
+
+| Syntax | Meaning | Example |
+| --- | --- | --- |
+| `key: value` | Key-value pair | `name: Python CI` |
+| `:` | Separates key and value | `name: CI` |
+| `-` | Defines a list item | `- main` |
+| Indentation | Defines hierarchy | Nested keys |
+| `[ ]` | Inline list | `[main, develop]` |
+| `\|` | Multiline string/block | Multiline shell commands |
+| `" "` | Defines a string | `"3.12"` |
+| `#` | Comment | `# Run tests` |
+
+**B. GitHub Actions YAML keywords**
+
+| Keyword | Purpose | Example |
+| --- | --- | --- |
+| `name` | Names the workflow | `name: Python CI` |
+| `on` | Defines trigger events | `on: push` |
+| `push` | Triggers on code push | `push:` |
+| `pull_request` | Triggers on PR events | `pull_request:` |
+| `branches` | Specifies target branches | `branches: [main]` |
+| `jobs` | Defines workflow jobs | `jobs:` |
+| `test` | Job identifier (chosen by developer) | `test:` |
+| `runs-on` | Selects runner environment | `ubuntu-latest` |
+| `steps` | Defines job operations | `steps:` |
+| `uses` | Calls a reusable action | `actions/checkout@v4` |
+| `with` | Supplies action inputs | `python-version: "3.12"` |
+| `run` | Executes shell commands | `python -m pytest` |
+
+**C. How to write a CI workflow**
+
+Remember this hierarchy:
+
+**1. Workflow** – What is this automation called?
+
+**2. Events (**`on`**)** – When should it execute?
+
+**3. Jobs** – What work needs to happen?
+
+**4. Runner** – Where will it execute?
+
+**5. Steps** – What commands/actions will execute?
+
+**D. Basic CI workflow template**
+
+Keep this as your reference template. You can reuse the structure for future Python projects.
+
+```
+name: Workflow Name
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  job_name:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Step description
+        uses: action-name@version
+
+      - name: Execute command
+        run: command
+```
+
+**How to approach writing YAML:**
+
+1. Decide what should trigger the workflow.
+2. Decide which environment it needs.
+3. Divide the work into steps.
+4. Use `uses` when calling an action.
+5. Use `run` when executing commands.
+
+## **CI/CD with Docker**
+
+Suppose you develop a python application on your laptop. You want to deploy it to a server. Traditionally, you might need to:
+
+- Install Python on the server.
+- Install application dependencies.
+- Configure the environment.
+- Run the application.
+
+This can cause environment differences and deployment issues. Docker solves this problem by packaging the application and its dependencies into an image. Now, CI/CD can automatically build and publish that image.
+
+In short, Docker packages an application and its dependencies into a portable image. Integrating Docker with CI/CD automates images building, testing, versioning, and publishing, ensuring consistent application environments across development and deployment.
+
+### **Docker Image Building in GitHub Actions**
+
+Since we know that, Dockerfile contains instructions for building an image. Normally, we build an image manually using: docker build -t my-app .
+
+But in CI/CD, we want GitHub Actions to execute this automatically whenever code is pushed.
+
+**How it works:**
+
+1. Developer pushes code to GitHub.
+2. GitHub Actions starts a workflow.
+3. The runner checks out the repository.
+4. Docker builds an image using the Dockerfile.
+5. The image becomes available for subsequent workflow steps.
+
+image.png
+
+Docker image building in CI/CD is the automated process of creating Docker images from a Dockerfile using a CI/CD pipeline. GitHub Actions can build images whenever code changes are pushed or a pull request is created.
+
+### **Docker Image Tagging and Versioning**
+
+This is an important industry concept. 
+
+Imagine you build your application image today and publish it. Tomorrow, you update your application and publish another image.  
+
+How will you distinguish between the old and new images? the answer is Docker image tags.
+
+A tag identifies a particular version or variant of a Docker image. For Example: 
+
+my-app:v1   ———- Version 1
+my-app:v2  ———- Version 2
+my-app:latest ——- A commonly used moving tag for the latest intended release.
+
+A Docker image is commonly identified using: repository-name:tag. For example : name/my-app:v1.0
+
+name : Docker Hub username, my-app : repository name, v1.0 : image tag
+
+### **Docker Hub and Registry**
+
+What happens after GitHub Actions builds the Docker image? 
+
+We need somewhere to store it. This is where a container registry comes in. A container registry is a service used to store, manage and distribute container images.
+
+<u>**Difference:**</u>
+
+GitHub stores your source code. Docker Hub stores your Docker images. GitHub Actions automates the process of building and publishing those images
+
+### **Authentication using GitHub Secrets**
+
+Your Docker Hub account requires a username and access token to publish images. Should you write your credentials directly inside the GitHub Actions YAML file?
+
+**No!** That would expose sensitive credentials.
+
+Instead, GitHub provides **GitHub Secrets**. GitHub Secrets securely store sensitive information such as:
+
+- Docker Hub username.
+- Docker Hub access token.
+- API keys.
+- Deployment credentials.
+
+Example:
+
+Suppose you create these secrets in your GitHub repository:
+
+| Secret name | Stored value |
+| --- | --- |
+| `DOCKER_USERNAME` | Your Docker Hub username |
+| `DOCKER_PASSWORD` | Docker Hub access token |
+
+You can access them in a GitHub Actions workflow using:
+
+```
+${{ secrets.DOCKER_USERNAME }}
+${{ secrets.DOCKER_PASSWORD }}
+```
+
+These are GitHub Actions expressions that retrieve the corresponding secret values at runtime.
+
+**Important:** Prefer a Docker Hub access token with the minimum required permissions instead of your account password.
+
+In short, GitHub Secrets are encrypted variables used to store sensitive information such as passwords, access tokens and API keys. They allow workflows to access credentials without hardcoding them into source code.
+
+**Syntax:** `${{ secrets.SECRET_NAME }}`
+
+### **Pushing Docker Images to Docker Hub**
+
+Building an image and publishing an image are two different operations.
+
+| Operation | Meaning |
+| --- | --- |
+| Build | Creates a Docker image from a Dockerfile |
+| Push | Uploads the image to a container registry |
+| Pull | Downloads an image from a registry |
+
+The general process is:
+
+Dockerfile —|
+
+Build Docker image —|
+
+Authenticate with Docker Hub —|
+
+Push image —|
+
+Docker Hub repository 
+
+Common Docker commands:
+
+```
+docker build -t username/my-app:v1 .
+docker login
+docker push username/my-app:v1
+docker pull username/my-app:v1
+```
+
+Docker image publishing is the process of uploading a locally built or CI-generated image to a container registry using the `docker push` command. Other systems can retrieve it using `docker pull`.
+
+### **GitHub Actions Docker Workflow**
+
+Now let's connect all the concepts.
+
+A typical Docker CI workflow performs these steps:
+
+1. Checkout source code.
+2. Set up Docker Buildx.
+3. Log in to Docker Hub.
+4. Build the Docker image.
+5. Tag the image.
+6. Push the image to Docker Hub.
+
+Here’s an illustratice workflow:
+
+```
+name: Docker CI Pipeline
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: username/my-app:latest
+```
+
+| Action | Purpose |
+| --- | --- |
+| `checkout` | Gets repository code |
+| `setup-buildx-action` | Sets up Docker Buildx |
+| `login-action` | Authenticates with Docker Hub |
+| `build-push-action` | Builds and optionally pushes images |
+
+Two important terms:
+
+- **Docker Buildx:** An extended Docker build tool that supports advanced image-building features, including multi-platform builds and caching.
+- **GitHub Actions:** Automates the workflow whenever the configured event occurs.
+
+In short, a Docker CI/CD workflow uses GitHub Actions to automatically build, tag and publish Docker images to a container registry. It commonly uses Docker Buildx, Docker Login Action and Docker Build-Push Action.
+
+### **Image Caching and Build Optimization**
+
+Docker image building can take time, especially when installing dependencies. For example, every build might reinstall all Python packages.
+
+Caching helps reuse previously built layers or other build data to reduce build time.
+
+**Example:**
+
+Suppose your Dockerfile has:
+
+```
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+COPY . .
+```
+
+If only your application source code changes, Docker can often reuse the dependency-installation layer, provided its inputs haven't changed.
+
+Docker Buildx also supports GitHub Actions cache integration.
+
+Benefits:
+
+- Faster image builds.
+- Less repeated work.
+- Reduced CI pipeline execution time.
+- More efficient resource usage.
+
+In short, Docker caching reuses previously built image layers to avoid repeating unchanged build operations. It reduces image build time and improves CI/CD pipeline efficiency.
+
+## **Cloud Deployment**
+
+Cloud computing is the delivery of computing services such as servers, storage, databases and networking over the internet.
+
+Instead of purchasing and maintaining physical servers, companies can rent computing resources from cloud providers.
+
+Suppose you build a Python application on your laptop. Other people cannot reliably access it just because it runs on your machine. You need to host it on a server accessible over the internet.
+
+Cloud deployment provides:
+
+- Global accessibility.
+- Scalability.
+- High availability.
+- Flexible resource management.
+- Reduced infrastructure maintenance.
+- Pay-as-you-use pricing models.
+
+There are three important cloud service models.
+
+| Model | Full form | What it provides | Examples | Remember |
+| --- | --- | --- | --- | --- |
+| IaaS | Infrastructure as a Service | Virtual machines, networks and storage | AWS EC2, Azure Virtual Machines | You manage more infrastructure |
+| PaaS | Platform as a Service | Managed application hosting platform | Google App Engine, Azure App Service | The provider manages more infrastructure |
+| SaaS | Software as a Service | Ready-to-use software over the internet | Gmail, Microsoft 365 | You simply use the software |
+
+image.png
+
+**Important distinction:**
+
+- EC2 runs virtual machines.
+- ECR stores Docker images.
+- ECS runs and manages containers.
+- S3 stores files and objects.
+
+Applications can be deployed in different ways.
+
+| Approach | Explanation |
+| --- | --- |
+| Traditional deployment | Install and run applications directly on servers |
+| VM deployment | Run applications inside virtual machines |
+| Container deployment | Deploy applications using Docker containers |
+| Serverless deployment | Run application code without managing servers directly |
+
+**Industry example:** A company might package a Python application into a Docker image, store it in Amazon ECR and run it using Amazon ECS.
+
+#### **Architecture:**
+
+image.png
+
+Typical request flow:
+
+1. User accesses the application using a domain.
+2. DNS resolves the domain to the appropriate endpoint.
+3. Load balancer receives the request.
+4. Application server processes it.
+5. Application communicates with the database.
+6. Response is returned to the user.
+
+#### **Important Cloud Deployment Concepts**
+
+| Concept | Meaning |
+| --- | --- |
+| Scalability | Ability to handle increasing or decreasing workloads |
+| Vertical scaling | Increasing CPU or RAM of a server |
+| Horizontal scaling | Adding more servers or instances |
+| High availability | Keeping applications accessible despite failures |
+| Load balancing | Distributing traffic across multiple servers |
+| Auto Scaling | Automatically adjusting computing capacity |
+| Region | Geographical area containing cloud infrastructure |
+| Availability Zone | Isolated infrastructure location within a region |
+
+**Interview favourite:** Vertical scaling increases the capacity of an existing machine; horizontal scaling adds more machines.
+
+### **Cloud Deployment and CI/CD**
+
+Cloud deployment allows applications to be hosted on cloud infrastructure and accessed over the internet. CI/CD integrates with cloud deployment by automating the process of testing, building, releasing and deploying applications.
+
+**Deployment workflow:**
+
+1. Developer pushes code to GitHub.
+2. GitHub Actions automatically runs CI to test and validate the code.
+3. Docker builds an image of the application.
+4. The image is published to a container registry such as Docker Hub or Amazon ECR.
+5. A cloud platform such as AWS ECS or EC2 deploys the application.
+6. The application becomes accessible to users over the internet.
+
+**Key benefits:**
+
+- Automated application deployment.
+- Consistent environments using Docker.
+- Faster and more reliable releases.
+- Reduced manual configuration.
+- Easier scaling and maintenance.
+
+## **Continuous Deployment**
+
+Continuous Deployment is the process of automatically deploying application changes to a production environment after they successfully pass all required tests and checks.
+
+**Example:** Whenever a developer pushes code to GitHub, the pipeline tests the code and automatically deploys the updated application to the cloud.
+
+### **CD Pipeline**
+
+A CD pipeline is an automated sequence of steps that takes tested code and delivers it to the target environment.
+
+**Typical CD pipeline:**
+
+1. Developer pushes code to GitHub.
+2. CI pipeline runs automated tests.
+3. Docker builds the application image.
+4. The image is pushed to a container registry.
+5. CD pipeline connects to the deployment environment.
+6. The application is deployed.
+7. Health checks verify that the application is running.
+
+### **Continuous Delivery vs Continuous Deployment**
+
+| Continuous Delivery | Continuous Deployment |
+| --- | --- |
+| Application is ready for release. | Application is automatically released. |
+| Production deployment may require manual approval. | No manual approval is needed for each deployment. |
+| Human controls the final release. | Pipeline handles the release automatically. |
+
+**Remember:** Continuous Delivery = Ready to deploy. Continuous Deployment = Automatically deployed.
+
+### **Deployment Environments**
+
+Applications are generally deployed through different environments before reaching users.
+
+- **Development:** Developers build and test new features.
+- **Testing:** Application functionality is verified.
+- **Staging:** Production-like environment used for final validation.
+- **Production:** Actual environment accessed by end users.
+
+### **Deployment Strategies**
+
+Deployment strategies define how a new application version is released.
+
+**A. Recreate Deployment**
+
+- Stops the old version.
+- Deploys the new version.
+- May cause downtime during deployment.
+
+**B. Rolling Deployment**
+
+- Gradually replaces old application instances with new ones.
+- Reduces downtime.
+- Commonly used in production environments.
+
+**C. Blue-Green Deployment**
+
+- Maintains two environments: Blue (current version) and Green (new version).
+- Tests the new version in Green.
+- Switches user traffic to Green after validation.
+- Allows quick rollback to Blue.
+
+**D. Canary Deployment**
+
+- Releases the new version to a small percentage of users first.
+- Monitors performance and errors.
+- Gradually increases traffic if everything works correctly.
+
+### **Automated Deployment Tools**
+
+| Tool | Purpose |
+| --- | --- |
+| GitHub Actions | Automates CI/CD workflows |
+| Jenkins | Automates build, test and deployment |
+| GitLab CI/CD | Provides integrated CI/CD pipelines |
+| Argo CD | GitOps-based Kubernetes deployment |
+| AWS CodeDeploy | Automates application deployments on AWS |
+
+### **Secrets and Deployment Credentials**
+
+CD pipelines often require credentials to access cloud platforms and servers.
+
+- Store sensitive information in GitHub Secrets.
+- Never hardcode passwords, API keys or access tokens.
+- Use IAM roles and least-privilege permissions where possible.
+- Restrict access to production deployment credentials.
+
+### **Deployment Verification**
+
+After deployment, the pipeline should verify that the application is working correctly.
+
+Common checks:
+
+- Health checks – Is the application running?
+- Smoke tests – Do the most important features work?
+- Logs – Are errors being generated?
+- Monitoring – Is performance normal?
+
+If deployment fails, the pipeline can stop the release or trigger a rollback, depending on its configuration.
+
+## **Advanced CI/CD**
+
+Advanced CI/CD involves improving pipelines using environment management, secure credentials, automated approvals and security checks.
+
+**Main objectives:**
+
+- Secure the application and pipeline.
+- Manage different deployment environments.
+- Protect sensitive information.
+- Control who can deploy code.
+- Detect security vulnerabilities early.
+
+### **Environment Management**
+
+An environment is a separate setup where an application runs for a particular purpose.
+
+Common environments:
+
+- **Development:** Used by developers to build and test features.
+- **Testing:** Used to verify application functionality.
+- **Staging:** A production-like environment for final testing.
+- **Production:** The live environment used by actual users.
+
+**Why are environments important?**
+
+- Prevent unfinished code from reaching production.
+- Allow testing before releasing changes.
+- Separate development and production configurations.
+- Reduce deployment risks.
+
+### **Environment Variables**
+
+Environment variables store configuration values outside the application code.
+
+Examples:
+
+- Database URL
+- API keys
+- Application environment
+- Port number
+- External service configuration
+
+Example:
+
+```
+DATABASE_URL=mongodb://localhost:27017/app
+APP_ENV=production
+PORT=8000
+```
+
+**Benefits:**
+
+- Keep configuration separate from source code.
+- Use different settings for different environments.
+- Avoid hardcoding sensitive information.
+
+Remember: Environment variables are not automatically secure. Sensitive values must be protected.
+
+### **Secrets Management**
+
+Secrets are sensitive values used by applications and deployment pipelines.
+
+Examples:
+
+- Database passwords
+- API keys
+- Access tokens
+- SSH private keys
+- Cloud credentials
+
+**GitHub Secrets:**
+
+GitHub Secrets securely stores sensitive values that can be accessed by GitHub Actions workflows.
+
+Example:
+
+```
+- name: Deploy application
+  run: echo "Deploying application"
+  env:
+    API_KEY: ${{ secrets.API_KEY }}
+```
+
+**Best practices:**
+
+- Never commit secrets to GitHub.
+- Use GitHub Secrets instead of hardcoding credentials.
+- Rotate secrets regularly.
+- Give credentials only the permissions they need.
+- Avoid printing secrets in workflow logs.
+
+### **CI/CD Pipeline Security**
+
+Pipeline security protects the code, infrastructure, credentials and deployment process.
+
+Important security practices:
+
+| Practice | Purpose |
+| --- | --- |
+| Authentication | Verifies user identity |
+| Authorization | Controls user permissions |
+| Least privilege | Gives only necessary access |
+| Secret management | Protects sensitive credentials |
+| Code scanning | Detects security issues in source code |
+| Dependency scanning | Finds vulnerable libraries |
+| Branch protection | Prevents unauthorized changes |
+| Approval rules | Controls production deployments |
+
+### **Security Scanning Tools**
+
+Security scanning identifies vulnerabilities before applications are deployed.
+
+Common categories:
+
+- **SAST (Static Application Security Testing):** Analyzes source code to identify security vulnerabilities.
+- **DAST (Dynamic Application Security Testing):** Tests a running application for security weaknesses.
+- **Dependency Scanning:** Checks third-party libraries for known vulnerabilities.
+- **Container Scanning:** Checks Docker images for vulnerable packages and configurations.
+- **Secret Scanning:** Detects accidentally exposed passwords, tokens and API keys.
+
+Examples of tools:
+
+| Tool | Purpose |
+| --- | --- |
+| SonarQube | Code quality and security analysis |
+| Snyk | Dependency and container vulnerability scanning |
+| Trivy | Container and configuration security scanning |
+| OWASP ZAP | Dynamic application security testing |
+| GitHub Dependabot | Detects outdated and vulnerable dependencies |
+
+### **Approval Gates**
+
+Approval gates are checkpoints that require authorization before a pipeline proceeds.
+
+Example:
+
+A developer pushes code → CI tests pass → Application deploys to staging → Manager approves → Application deploys to production.
+
+**Benefits:**
+
+- Prevent accidental production deployments.
+- Add human verification.
+- Improve release control.
+- Reduce deployment risks.
+
+GitHub Actions supports environment protection rules and required reviewers for deployments.
+
+### **DevSecOPS**
+
+DevSecOps means integrating security into every stage of the DevOps lifecycle.
+
+Instead of checking security only at the end, security checks are included throughout development, testing and deployment.
+
+**DevSecOps workflow**
+
+**1 Plan :** Identify security requirements
+
+**2 Code :** Follow secure coding practices
+
+**3 Build :** Scan dependencies and source code
+
+**4 Test :** Run automated security tests
+
+**5 Deploy :** Use secure credentials and approvals
+
+**6 Monitor :** Monitor threats and vulnerabilities
+
+**Key idea:** DevOps focuses on faster and reliable software delivery, while DevSecOps integrates security into that process.
+
+### **Infrastructure as Code (IaC)**
+
+Infrastructure as Code means managing and provisioning infrastructure using configuration files instead of manually creating resources.
+
+Examples of tools:
+
+- Terraform
+- AWS CloudFormation
+- Ansible
+
+**Benefits:**
+
+- Automates infrastructure setup.
+- Makes environments consistent.
+- Reduces manual errors.
+- Allows infrastructure configurations to be version-controlled.
+
+## **Monitoring and Rollback**
+
+### **Monitoring**
+
+Monitoring is the process of continuously observing an application's performance, availability and health.
+
+It helps developers identify problems before they seriously affect users.
+
+**What do we monitor?**
+
+- CPU and memory usage.
+- Application response time.
+- Server availability.
+- Error rates.
+- Database performance.
+- Network traffic.
+
+**Example:** If an application suddenly becomes slow, monitoring helps identify whether the problem is high CPU usage, database delays or application errors.
+
+Four important metrics are commonly called the **Golden Signals**:
+
+1. **Latency:** Time taken to process a request.
+2. **Traffic:** Number of requests received by the application.
+3. **Errors:** Number or percentage of failed requests.
+4. **Saturation:** How much of the system's available resources are being used.
+
+Other useful metrics include CPU usage, memory usage, disk usage and network performance.
+
+Common tools used in DevOps:
+
+| Tool | Purpose |
+| --- | --- |
+| Prometheus | Collects and stores metrics |
+| Grafana | Visualizes metrics through dashboards |
+| ELK Stack | Collects, searches and analyzes logs |
+| Datadog | Application and infrastructure monitoring |
+| AWS CloudWatch | Monitors AWS resources and applications |
+| Nagios | Infrastructure and server monitoring |
+
+### **Logs**
+
+Logs are records of events generated by an application, server or system.
+
+They help developers understand what happened inside an application.
+
+**Common types of logs:**
+
+- **Application Logs:** Record application activities and errors.
+- **System Logs:** Record operating system events.
+- **Access Logs:** Record incoming requests and responses.
+- **Error Logs:** Record errors and failures.
+
+Example:
+
+```
+INFO: Application started successfully
+INFO: User logged in
+WARNING: Database response is slow
+ERROR: Database connection failed
+```
+
+### **Alerts and Notification**
+
+Alerts notify developers when an application experiences an issue or crosses a defined threshold.
+
+Examples:
+
+- CPU usage exceeds 90%.
+- Application becomes unavailable.
+- Error rate increases suddenly.
+- Disk storage is almost full.
+- API response time becomes too high.
+
+Notifications can be sent through email, Slack or other communication platforms.
+
+**Purpose:** Helps teams respond quickly and reduce downtime.
+
+### **Rollback**
+
+Rollback is the process of reverting an application to a previous stable version when a new deployment causes problems.
+
+**Example:**
+
+- Version 1 is running successfully.
+- Version 2 is deployed.
+- Version 2 causes errors.
+- The team rolls back to Version 1.
+
+**Benefits:**
+
+- Reduces application downtime.
+- Restores a stable version.
+- Minimizes the impact of failed deployments.
+- Improves application reliability.
+
+**Rollback Strategies**
+
+- **Manual Rollback:** Developers manually restore the previous version.
+- **Automatic Rollback:** The deployment system automatically restores the previous version when failure conditions are detected.
+- **Blue-Green Rollback:** Traffic is switched back to the previous environment.
+- **Rolling Rollback:** Failed instances are replaced with the previous stable version.
+
+### **Health Check**
+
+Health checks verify whether an application or service is functioning correctly.
+
+Common types:
+
+- **Liveness Check:** Determines whether the application is running or needs restarting.
+- **Readiness Check:** Determines whether the application is ready to receive traffic.
+- **Startup Check:** Determines whether the application has completed its startup process.
+
+These checks are particularly useful in containerized environments such as Kubernetes.
+
+### **Incident Management**
+
+Incident management is the process of identifying, investigating and resolving issues that affect application availability or performance.
+
+Typical steps:
+
+1. Detect the issue through monitoring.
+2. Alert the responsible team.
+3. Investigate logs and metrics.
+4. Identify the root cause.
+5. Fix the issue or roll back the deployment.
+6. Verify that the application is working.
+7. Document the incident and prevention steps.
+
+## **Important CI/CD Best Practices**
+
+- Keep CI and CD pipelines separate but connected.
+- Run automated tests before deployment.
+- Use version tags for Docker images instead of relying only on `latest`.
+- Store credentials securely using GitHub Secrets or cloud IAM roles.
+- Use separate development, staging and production environments.
+- Require approval for important production releases.
+- Monitor applications after deployment.
+- Maintain a rollback strategy.
+- Keep pipeline configurations in version control.
