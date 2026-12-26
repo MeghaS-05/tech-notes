@@ -108,7 +108,7 @@ No manual production release approval is needed for each changes.
 
 This is a very common MNC interview question.
 
-| Parameter | CI | Continuous Delivery | Continuous Deployment |
+| Parameter | Continuous Integration | Continuous Delivery | Continuous Deployment |
 | --- | --- | --- | --- |
 | Full form | Continuous Integration | Continuous Delivery | Continuous Deployment |
 | Code integration | Yes | Yes | Yes |
@@ -298,6 +298,60 @@ GitHub Actions is a CI/CD automation platform that allows developers to automate
 | `uses` | Calls a reusable action | `actions/checkout@v4` |
 | `with` | Supplies action inputs | `python-version: "3.12"` |
 | `run` | Executes shell commands | `python -m pytest` |
+
+**How do you find the `uses` value?**
+
+Follow these steps:
+
+1. Open GitHub.
+2. Search for the action you need, such as **`checkout`**.
+3. Open its official repository.
+4. Check its README documentation.
+5. Find the usage section.
+6. Copy the **`uses`** value.
+
+For example:
+
+| **Requirement** | **Action** | **Uses value** |
+| --- | --- | --- |
+| Download repository code | Checkout | **`actions/checkout@v4`** |
+| Install Python | Setup Python | **`actions/setup-python@v5`** |
+| Install Node.js | Setup Node.js | **`actions/setup-node@v4`** |
+| Configure Java | Setup Java | **`actions/setup-java@v4`** |
+
+**How do you know which action to use?**
+
+Think about what task you want to perform.
+
+- Need to download your GitHub repository? Use checkout.
+- Need Python installed? Use setup-python.
+- Need Node.js installed? Use setup-node.
+- Need to build a Docker image? Find a Docker build action.
+
+**Important concept**
+
+You don't need to create these actions yourself.
+
+You are simply **reusing actions that someone has already developed and published**.
+
+For example:
+
+```
+steps:
+  - name: Get source code
+    uses: actions/checkout@v4
+
+  - name: Install Python
+    uses: actions/setup-python@v5
+    with:
+      python-version: "3.12"
+```
+
+**Remember this formula:**
+
+**`uses = owner/repository@version`**
+
+One additional point: You can also create your own custom GitHub Action and call it using **`uses`**
 
 **C. How to write a CI workflow**
 
